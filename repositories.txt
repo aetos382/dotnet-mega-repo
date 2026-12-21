@@ -1,0 +1,23 @@
+# .devcontainer/post-create.sh が repos/ の下に clone するリポジトリ（github.com/aetos382 の下）。
+# 1 行に 1 つ。# から行末まではコメント。
+# 足したときは、.devcontainer/devcontainer.json の customizations.codespaces.repositories にも足す。
+
+# ハーネス（C#）
+msbuild-sdks
+roslyn-skills
+
+# ハーネス（道具）
+actions
+agent-plugins
+devcontainer-features
+dotfiles
+renovate-presets
+
+# 利用側
+dotnet-harness-test
+BlueBlaze
+EventSourceToolkit
+LearnAsync
+Logora
+PSAsync2
+RoslynTesting

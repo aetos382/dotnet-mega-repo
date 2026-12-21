@@ -1,0 +1,54 @@
+{
+  "features": {
+    "ghcr.io/aetos382/devcontainer-features/apt-mirror:2": {
+      "version": "2.0.0",
+      "resolved": "ghcr.io/aetos382/devcontainer-features/apt-mirror@sha256:185778f511fde28796ff1afb56230bf45d3b0417e3e607bc480ecfa1839f04c1",
+      "integrity": "sha256:185778f511fde28796ff1afb56230bf45d3b0417e3e607bc480ecfa1839f04c1"
+    },
+    "ghcr.io/aetos382/devcontainer-features/claude-code:1": {
+      "version": "1.0.0",
+      "resolved": "ghcr.io/aetos382/devcontainer-features/claude-code@sha256:98f0cc2ef70640dfd5830b71463c101a835c232a5a74fa2e9d8e2a73c7d824f4",
+      "integrity": "sha256:98f0cc2ef70640dfd5830b71463c101a835c232a5a74fa2e9d8e2a73c7d824f4"
+    },
+    "ghcr.io/aetos382/devcontainer-features/locale:1": {
+      "version": "1.0.3",
+      "resolved": "ghcr.io/aetos382/devcontainer-features/locale@sha256:f8eefb9bc3876c6ee411215cb5a287c8a746fab26d20d6fa37ae5262422d8cf9",
+      "integrity": "sha256:f8eefb9bc3876c6ee411215cb5a287c8a746fab26d20d6fa37ae5262422d8cf9"
+    },
+    "ghcr.io/aetos382/devcontainer-features/shellcheck:1": {
+      "version": "1.0.1",
+      "resolved": "ghcr.io/aetos382/devcontainer-features/shellcheck@sha256:ffe52a665bec37c7c9e56e41e22d60e2956d5eee123b76d4b14dd1132ddd9d78",
+      "integrity": "sha256:ffe52a665bec37c7c9e56e41e22d60e2956d5eee123b76d4b14dd1132ddd9d78"
+    },
+    "ghcr.io/aetos382/devcontainer-features/timezone:1": {
+      "version": "1.0.1",
+      "resolved": "ghcr.io/aetos382/devcontainer-features/timezone@sha256:c8308b4c4ca620003c1fc4e98586aab64998655186a5092326088719ef889aad",
+      "integrity": "sha256:c8308b4c4ca620003c1fc4e98586aab64998655186a5092326088719ef889aad"
+    },
+    "ghcr.io/devcontainers/features/docker-in-docker:4": {
+      "version": "4.1.4",
+      "resolved": "ghcr.io/devcontainers/features/docker-in-docker@sha256:c3202a8024b7ccf5248b65c5574b5217149c77a1bec458e463ddb832a55362eb",
+      "integrity": "sha256:c3202a8024b7ccf5248b65c5574b5217149c77a1bec458e463ddb832a55362eb"
+    },
+    "ghcr.io/devcontainers/features/dotnet:2": {
+      "version": "2.5.0",
+      "resolved": "ghcr.io/devcontainers/features/dotnet@sha256:0fc16547ed4db6d7ff2a9f5981d2b93eb314e568affb9958029ad794f1f9a093",
+      "integrity": "sha256:0fc16547ed4db6d7ff2a9f5981d2b93eb314e568affb9958029ad794f1f9a093"
+    },
+    "ghcr.io/devcontainers/features/github-cli:1": {
+      "version": "1.1.3",
+      "resolved": "ghcr.io/devcontainers/features/github-cli@sha256:bd7ab48a832228f633239277552c30b353867fef2e5b037e064b4e64f0b843f2",
+      "integrity": "sha256:bd7ab48a832228f633239277552c30b353867fef2e5b037e064b4e64f0b843f2"
+    },
+    "ghcr.io/devcontainers/features/node:2": {
+      "version": "2.1.2",
+      "resolved": "ghcr.io/devcontainers/features/node@sha256:20ac718cc67e7999a9d3fbb8387f1a3a5d53ecbd41fe7c075ebadb8e9b431b17",
+      "integrity": "sha256:20ac718cc67e7999a9d3fbb8387f1a3a5d53ecbd41fe7c075ebadb8e9b431b17"
+    },
+    "ghcr.io/devcontainers/features/powershell:2": {
+      "version": "2.0.4",
+      "resolved": "ghcr.io/devcontainers/features/powershell@sha256:34cd20ddd57ab8cc11cba8af7cc21314fbb28855d4dca50168f9a9bae2de51a7",
+      "integrity": "sha256:34cd20ddd57ab8cc11cba8af7cc21314fbb28855d4dca50168f9a9bae2de51a7"
+    }
+  }
+}

@@ -1,0 +1,200 @@
+{
+  "name": "dotnet-mega-repo",
+  "image": "mcr.microsoft.com/devcontainers/base:3-ubuntu26.04",
+  "init": true,
+  "features": {
+    "ghcr.io/aetos382/devcontainer-features/claude-code:1": {},
+    "ghcr.io/aetos382/devcontainer-features/timezone:1": {
+      "timezone": "Asia/Tokyo"
+    },
+    "ghcr.io/aetos382/devcontainer-features/locale:1": {
+      "locale": "ja_JP"
+    },
+    "ghcr.io/aetos382/devcontainer-features/apt-mirror:2": {
+      "mirror": "https://ftp.udx.icscoe.jp/Linux/ubuntu/"
+    },
+    "ghcr.io/aetos382/devcontainer-features/shellcheck:1": {},
+    "ghcr.io/devcontainers/features/docker-in-docker:4": {
+      "moby": false
+    },
+    "ghcr.io/devcontainers/features/github-cli:1": {},
+    "ghcr.io/devcontainers/features/node:2": {
+      "nodeGypDependencies": false
+    },
+    "ghcr.io/devcontainers/features/powershell:2": {},
+    "ghcr.io/devcontainers/features/dotnet:2": {
+      "version": "11.0"
+    }
+  },
+  "overrideFeatureInstallOrder": [
+    "ghcr.io/aetos382/devcontainer-features/apt-mirror"
+  ],
+  "remoteUser": "vscode",
+  "remoteEnv": {
+    "DOTNET_NOLOGO": "1"
+  },
+  "onCreateCommand": "bash .devcontainer/on-create.sh",
+  "updateContentCommand": "bash .devcontainer/update-content.sh",
+  "postCreateCommand": "bash .devcontainer/post-create.sh",
+  "waitFor": "postCreateCommand",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "Anthropic.claude-code",
+        "eamodio.gitlens",
+        "EditorConfig.EditorConfig",
+        "github.vscode-github-actions",
+        "GitHub.vscode-pull-request-github",
+        "ms-dotnettools.csdevkit",
+        "ms-vscode.powershell"
+      ],
+      "settings": {
+        "files.eol": "\n"
+      }
+    },
+    "codespaces": {
+      "repositories": {
+        "aetos382/msbuild-sdks": {
+          "permissions": {
+            "contents": "write",
+            "workflows": "write",
+            "issues": "write",
+            "pull_requests": "write",
+            "actions": "write",
+            "statuses": "read",
+            "checks": "read"
+          }
+        },
+        "aetos382/roslyn-skills": {
+          "permissions": {
+            "contents": "write",
+            "workflows": "write",
+            "issues": "write",
+            "pull_requests": "write",
+            "actions": "write",
+            "statuses": "read",
+            "checks": "read"
+          }
+        },
+        "aetos382/actions": {
+          "permissions": {
+            "contents": "write",
+            "workflows": "write",
+            "issues": "write",
+            "pull_requests": "write",
+            "actions": "write",
+            "statuses": "read",
+            "checks": "read"
+          }
+        },
+        "aetos382/agent-plugins": {
+          "permissions": {
+            "contents": "write",
+            "workflows": "write",
+            "issues": "write",
+            "pull_requests": "write",
+            "actions": "write",
+            "statuses": "read",
+            "checks": "read"
+          }
+        },
+        "aetos382/devcontainer-features": {
+          "permissions": {
+            "contents": "write",
+            "workflows": "write",
+            "issues": "write",
+            "pull_requests": "write",
+            "actions": "write",
+            "statuses": "read",
+            "checks": "read"
+          }
+        },
+        "aetos382/dotfiles": {
+          "permissions": {
+            "contents": "write",
+            "workflows": "write",
+            "issues": "write",
+            "pull_requests": "write",
+            "actions": "write",
+            "statuses": "read",
+            "checks": "read"
+          }
+        },
+        "aetos382/renovate-presets": {
+          "permissions": {
+            "contents": "write",
+            "workflows": "write",
+            "issues": "write",
+            "pull_requests": "write",
+            "actions": "write",
+            "statuses": "read",
+            "checks": "read"
+          }
+        },
+        "aetos382/dotnet-harness-test": {
+          "permissions": {
+            "contents": "write",
+            "workflows": "write",
+            "pull_requests": "write",
+            "statuses": "read",
+            "checks": "read"
+          }
+        },
+        "aetos382/BlueBlaze": {
+          "permissions": {
+            "contents": "write",
+            "workflows": "write",
+            "pull_requests": "write",
+            "statuses": "read",
+            "checks": "read"
+          }
+        },
+        "aetos382/EventSourceToolkit": {
+          "permissions": {
+            "contents": "write",
+            "workflows": "write",
+            "pull_requests": "write",
+            "statuses": "read",
+            "checks": "read"
+          }
+        },
+        "aetos382/LearnAsync": {
+          "permissions": {
+            "contents": "write",
+            "workflows": "write",
+            "pull_requests": "write",
+            "statuses": "read",
+            "checks": "read"
+          }
+        },
+        "aetos382/Logora": {
+          "permissions": {
+            "contents": "write",
+            "workflows": "write",
+            "pull_requests": "write",
+            "statuses": "read",
+            "checks": "read"
+          }
+        },
+        "aetos382/PSAsync2": {
+          "permissions": {
+            "contents": "write",
+            "workflows": "write",
+            "pull_requests": "write",
+            "statuses": "read",
+            "checks": "read"
+          }
+        },
+        "aetos382/RoslynTesting": {
+          "permissions": {
+            "contents": "write",
+            "workflows": "write",
+            "pull_requests": "write",
+            "statuses": "read",
+            "checks": "read"
+          }
+        }
+      }
+    }
+  }
+}
