@@ -136,6 +136,19 @@ SDK は、.NET SDK 11 以降を前提にせず、.NET SDK 10 でも動くよう�
 
 どちらの書き方でも、SDK のバージョンは global.json の `msbuild-sdks` で決める。
 
+### msbuild-sdks の SDK は `Aetos.Build.Sdk` という 1 つのパッケージにする
+
+2026-12-22 に、次のことを決めた。仕様は、msbuild-sdks の `Sources/Aetos.Build.Sdk/README.md` にある。
+
+- パッケージ ID は `Aetos.Build.Sdk` にする。
+- メソッドとコンストラクターは、1 行に収まっても式本体にしない。プロパティ、インデクサー、演算子、アクセサーは、1 行なら式本体にしてよい。ただし、get だけが 1 行のときに、get だけを式本体にはしない。`IDE0027` はアクセサーを 1 つずつ見て、それを勧めるので、無効にする。
+- PSAsync2 にある「非同期メソッドは `Async` で終わる」の命名規則は、SDK では配らない。
+
+SDK を作る中で、上の決定を次のように補った。
+
+- `CustomAfterMicrosoftCommonTargets` だけでなく、`CustomAfterMicrosoftCommonCrossTargetingTargets` にも追記する。複数の TFM を持つプロジェクトの外側のビルド（`dotnet pack` など）は、後者を使うためである。上書きしないという取り決めも、両方に及ぶ。
+- リポジトリの直下は、`$(DirectoryBuildPropsPath)` ではなく、global.json のあるディレクトリから求める。`Tests/Directory.Build.props` のように下位のものが直下のものを読み込む構成では、`$(DirectoryBuildPropsPath)` が下位を指すためである。
+
 ## 調査で分かった事実
 
 ### 配下に clone しても、親ディレクトリの設定は C# のビルドに混ざらない
@@ -198,3 +211,11 @@ SDK のバージョンは、どちらの書き方でも、global.json の `msbui
 この節のうち、上の 2 つの段落より前の結果は、.NET SDK 11.0.101 でだけ確かめている。
 
 試験用の SDK を同じ ID とバージョンで作り直すと、NuGet のキャッシュ（`~/.nuget/packages`）に残った前の中身が使われる。試すときは、ID を変えるか、キャッシュからそのパッケージを消す。
+
+### MSBuild SDK から item を配るとき
+
+2026-12-22 に確かめた（最初の 2 つは .NET SDK 11.0.101、最後の 1 つは 11.0.101 と 10.0.405）。
+
+- `GlobalPackageReference` と `GlobalAnalyzerConfigFiles` は、`CustomAfterMicrosoftCommonTargets` で読み込むファイルに置くと、黙って無視される。Sdk.props に置けば効く。MSBuild はすべてのプロパティを決めてから item を評価するので、Sdk.props に置いた item でも、`TargetFrameworkIdentifier` のように後で決まるプロパティを条件にできる。
+- SDK の `GlobalPackageReference` のバージョンは、リポジトリの Directory.Packages.props に `<GlobalPackageReference Update="..." Version="..." />` と書いて上書きできる。
+- .NET SDK 10 で `Microsoft.CodeAnalysis.CSharp.CodeStyle` 5.9.0 を使っても、コンパイラーのバージョンの警告は出ない。

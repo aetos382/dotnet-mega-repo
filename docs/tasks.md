@@ -17,8 +17,6 @@
 
 配り方は決めた。MSBuild の設定は msbuild-sdks の SDK で、パッケージで配れないファイルは .NET 固有のプラグインの skill で配る（[decisions.md](decisions.md) の「MSBuild の設定は、msbuild-sdks の MSBuild SDK で配る」「パッケージで配れないファイルは、.NET 固有のプラグインの skill で配り、テンプレートは使わない」「aetos382/agent-plugins#19 は再開せず、.NET 固有のプラグインを別に作る」）。CI は、aetos382/actions の composite action で共通にする（「.NET の CI は、aetos382/actions の composite action で共通にする」）。
 
-決めることが片付いて実装に入る前に、Codespace を作り直す。2026-12-22 に足した csharp-polyfills（[CLAUDE.md](../CLAUDE.md) のリポジトリの表）への書き込みの権限は、作り直すまで効かないためである。その段階になったら、Claude は作業を止めて、作り直しが要ることをユーザーに報告する。
-
 情報収集が終わったら、大文字のリポジトリを `repositories.txt` と `customizations.codespaces.repositories` から外す。
 
 ### 準備で済ませたこと
@@ -38,7 +36,7 @@ BlueBlaze の Renovate のプル リクエスト #400（「Update .NET SDK versi
 
 1 で決めたものを、依存される側から順に実装する。
 
-1. msbuild-sdks の MSBuild SDK（[decisions.md](decisions.md) の「MSBuild の設定は、msbuild-sdks の MSBuild SDK で配る」から「MSBuild の SDK は、Directory.Build.props の `<Sdk Name="..." />` の 1 行で読み込ませる」まで）。nuget.org への公開の仕組みも含む。
+1. msbuild-sdks の MSBuild SDK。`Aetos.Build.Sdk` を [aetos382/msbuild-sdks#1](https://github.com/aetos382/msbuild-sdks/pull/1) で実装した。残りは、プル リクエストのマージ、nuget.org の trusted publishing と GitHub の environment の準備（msbuild-sdks の README の「公開」。ユーザーが手で行う）、最初の公開である。
 2. agent-plugins の .NET 固有のプラグイン。パッケージで配れないファイルを配る skill を持つ。
 3. aetos382/actions の .NET の CI の composite action。
 4. dotnet-harness-test で使い方を確かめる。
