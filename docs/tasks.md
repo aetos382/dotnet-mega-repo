@@ -36,10 +36,10 @@ BlueBlaze の Renovate のプル リクエスト #400（「Update .NET SDK versi
 
 1 で決めたものを、依存される側から順に実装する。
 
-1. msbuild-sdks の MSBuild SDK。`Aetos.Build.Sdk` を実装し、[aetos382/msbuild-sdks#1](https://github.com/aetos382/msbuild-sdks/pull/1) をマージした。残りは、nuget.org にステージしてから公開する流れにする [aetos382/msbuild-sdks#2](https://github.com/aetos382/msbuild-sdks/pull/2) のマージ、nuget.org の trusted publishing のポリシーの作成（msbuild-sdks の README の「公開」。ユーザーが手で行う）、最初の公開である。
+1. msbuild-sdks の MSBuild SDK。`Aetos.Build.Sdk` 0.1.0 を、2026-12-22 に nuget.org で公開した。直すところが見つかったら、新しいバージョンを出す。
 2. agent-plugins の .NET 固有のプラグイン。パッケージで配れないファイルを配る skill を持つ。
 3. aetos382/actions の .NET の CI の composite action。
-4. dotnet-harness-test で使い方を確かめる。
+4. dotnet-harness-test で使い方を確かめる。0.1.0 の SDK は、公開前後に小さなソリューション（ライブラリ、アナライザー、MSTest のテスト）で試し、ビルド、テスト、pack が通ることを確かめた。
 
 気をつけること。
 

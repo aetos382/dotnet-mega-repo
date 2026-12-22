@@ -149,6 +149,15 @@ SDK を作る中で、上の決定を次のように補った。
 - `CustomAfterMicrosoftCommonTargets` だけでなく、`CustomAfterMicrosoftCommonCrossTargetingTargets` にも追記する。複数の TFM を持つプロジェクトの外側のビルド（`dotnet pack` など）は、後者を使うためである。上書きしないという取り決めも、両方に及ぶ。
 - リポジトリの直下は、`$(DirectoryBuildPropsPath)` ではなく、global.json のあるディレクトリから求める。`Tests/Directory.Build.props` のように下位のものが直下のものを読み込む構成では、`$(DirectoryBuildPropsPath)` が下位を指すためである。
 
+### nuget.org には、ステージしてから公開する
+
+nuget.org に公開したパッケージは消せないので、直接 push せず、staged publishing（2026-11-17 に発表）でステージし、内容を確かめてから nuget.org で Promote する（2026-12-22 に決定）。手順は msbuild-sdks の README の「公開」にある。
+
+- ワークフローでは `dotnet package stage push` を使う。.NET SDK 11 が要る。まだ存在しないパッケージ ID も、最初からステージできた。
+- ステージ中のパッケージは、所有者でも restore できない。公開前に試すときは、GitHub のリリースに添付した nupkg をローカルのフィードに置く。
+- nuget.org のユーザー名は公開情報なので、シークレットにせず、ワークフローに直接書く。
+- GitHub の environment は使わない。保護ルールを付けないなら守りは増えず、公開の承認は Promote で行うためである。
+
 ## 調査で分かった事実
 
 ### 配下に clone しても、親ディレクトリの設定は C# のビルドに混ざらない
