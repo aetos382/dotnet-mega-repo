@@ -13,7 +13,7 @@ aetos382 の C# 関係のリポジトリを、1 つの Codespace でまとめて
 - 命名規則: kebab-case（小文字始まり）はハーネス系、PascalCase（大文字始まり）はハーネスを使う側のプロダクション コード。
 - 共有する csproj の設定などは、`msbuild-sdks` に MSBuild SDK として置く。手本は [microsoft/MSBuildSdks](https://github.com/microsoft/MSBuildSdks)。
 
-次の順に進める。今は 1 の段階である。
+次の順に進める。今は 2 の段階である。
 
 1. 大文字のリポジトリから情報を集め、共通化や再利用ができそうなものを見定める。
 2. 見定めたものを、小文字のリポジトリ（ハーネス）に実装する。

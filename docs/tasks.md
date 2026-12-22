@@ -34,9 +34,24 @@ BlueBlaze の Renovate のプル リクエスト #400（「Update .NET SDK versi
 - SDK 11 の `dotnet test` は、`--results-directory` を指定しないと、`UseArtifactsOutput` のリポジトリでは `artifacts/test/` の下に結果を出力する。`--results-directory` は `dotnet test` 自身のオプションとして渡す。`--` のあとにも書くと、テストの実行ファイルに 2 回渡って、終了コード 5 で終わる。
 - EventSourceToolkit の `Test1.TestMethod1`（GeneratedEventListener.Tests）は、`EventListenerEmitter` が未実装で失敗するので、`[Ignore]` で一時的に無効にしてある。
 
-## 2. roslyn-skills の agent-plugins への統合
+## 2. ハーネスの実装（CLAUDE.md の「目的」の 2）
 
-[decisions.md](decisions.md) の「roslyn-skills を agent-plugins に統合し、補助ツールを file-based app に戻す」の作業。最優先ではないので、1 の情報収集と、それに続くハーネスの実装を先に進める（2026-12-22 にユーザーが決定）。着手するときは、次の順に進める。
+1 で決めたものを、依存される側から順に実装する。
+
+1. msbuild-sdks の MSBuild SDK（[decisions.md](decisions.md) の「MSBuild の設定は、msbuild-sdks の MSBuild SDK で配る」から「MSBuild の SDK は、Directory.Build.props の `<Sdk Name="..." />` の 1 行で読み込ませる」まで）。nuget.org への公開の仕組みも含む。
+2. agent-plugins の .NET 固有のプラグイン。パッケージで配れないファイルを配る skill を持つ。
+3. aetos382/actions の .NET の CI の composite action。
+4. dotnet-harness-test で使い方を確かめる。
+
+気をつけること。
+
+- SDK は .NET SDK 10 でも動くようにする。devcontainer には .NET SDK 11 しか入っていないので、10 で確かめるときは、作業用ディレクトリに入れる。`curl -fsSL https://dot.net/v1/dotnet-install.sh -o <取得用のディレクトリ>/dotnet-install.sh` で取得し、`bash <取得用のディレクトリ>/dotnet-install.sh --channel 10.0 --install-dir <入れ先> --no-path` で入れる。使うときは、`DOTNET_ROOT` を入れ先にし、`PATH` の先頭に入れ先を足す。2026-12-22 には 10.0.405 が入った。
+- 試験用の SDK を同じ ID とバージョンで作り直すと、NuGet のキャッシュに残った前の中身が使われる（[decisions.md](decisions.md) の「調査で分かった事実」）。
+- agent-plugins の `.claude/rules/dev-container-feature-development.md` は、`.gitattributes` や LICENSE などの汎用の層を、閉じた aetos382/agent-plugins#19 のプラグインが「受け持つ予定」と書いている。.NET 固有のプラグインを作るときに、この記述の扱いを決める。
+
+## 3. roslyn-skills の agent-plugins への統合
+
+[decisions.md](decisions.md) の「roslyn-skills を agent-plugins に統合し、補助ツールを file-based app に戻す」の作業。最優先ではないので、1 の情報収集と、2 のハーネスの実装を先に進める（2026-12-22 にユーザーが決定）。着手するときは、次の順に進める。
 
 1. roslyn-skills の中で、補助ツールを file-based app に戻し、テストと evals が通ることを確かめる。プラグインが検査する側のリポジトリの中にあるとき、そのリポジトリの Directory.Build.props や Directory.Packages.props がスクリプトのビルドに混ざるかどうかも、ここで確かめる。
 2. agent-plugins でブランチを作り、roslyn-skills を取り込む。スキルとスクリプトは `plugins/<新しい名前>/` に、テスト、evals、.NET のビルド設定は `plugins/` の外に置く。.NET のビルド設定をリポジトリの直下に置かないのは、file-based app が祖先のディレクトリの設定を読み込むと見られるためである。開発方針は `.claude/rules/<新しい名前>.md` に移す。CI と Renovate の nuget の対象も整える。2 つのリポジトリはどちらも sha1 なので、履歴を持ち込める。
