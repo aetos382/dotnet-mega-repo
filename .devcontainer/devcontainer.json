@@ -45,7 +45,7 @@
         "EditorConfig.EditorConfig",
         "github.vscode-github-actions",
         "GitHub.vscode-pull-request-github",
-        "ms-dotnettools.csdevkit",
+        "ms-dotnettools.csharp",
         "ms-vscode.powershell"
       ],
       "settings": {

@@ -197,11 +197,11 @@ Codespaces の `GITHUB_TOKEN` が届くのは、既定ではそのリポジト�
 
 ### C# Dev Kit がロックファイルを書き換える
 
-C# Dev Kit は、`repos/` の下のプロジェクトを `/tmp` の一時的なソリューションにまとめて、自動で restore する。その結果、`packages.lock.json` に意図しない差分が出る（2026-12-23 に確かめた）。この差分はコミットせずに捨てる。
+C# Dev Kit は、`repos/` の下のプロジェクトを `/tmp` の一時的なソリューションにまとめて、自動で restore する。その結果、`packages.lock.json` に意図しない差分が出る（2026-12-23 に確かめた）。そのため、この集約リポジトリでは C# Dev Kit を入れず、C# の拡張機能（`ms-dotnettools.csharp`）だけを使う（2026-12-23 に決定）。リポジトリを単独で開くときは、そのリポジトリの `.slnx` から restore されれば起きないので、使ってよい。
 
 - global.json の `msbuild-sdks` は、ソリューションから restore するときは、ソリューションの場所から上に向かって探される。`/tmp` のソリューションからは、各リポジトリの global.json が見つからない。
 - `Aetos.Build.Sdk` が見つからないと、restore はエラーにせず、読み込まないまま進む。中央管理が無効になり、NU1015 で失敗して、ロックファイルが空の内容で上書きされる。外側に置いたソリューションからの `dotnet restore` で再現した。リポジトリの中の `.slnx` から restore すれば起きない。
-- `<Sdk Name="Aetos.Build.Sdk" Version="0.1.1" />` のようにバージョンを直接書けば、外側から restore しても起きない。
+- `<Sdk Name="Aetos.Build.Sdk" Version="0.1.1" />` のようにバージョンを直接書けば、外側から restore しても起きない。ただし、各リポジトリの書き方は変えず、C# Dev Kit を外して避ける。
 
 ### 各リポジトリの Git hook
 
