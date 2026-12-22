@@ -113,6 +113,14 @@ msbuild-sdks の SDK と、.NET 固有のプラグインの skill は、別々�
   - `<Sdk Name="..." />` の 1 行で読み込むときは、`CustomAfterMicrosoftCommonTargets` を上書きせず追記すること（「MSBuild の SDK は、Directory.Build.props の `<Sdk Name="..." />` の 1 行で読み込ませる」）。
 - skill は、前提にする SDK のバージョンの範囲を持つ。実行時に global.json の SDK のバージョンを確かめ、範囲の外なら、先に SDK を上げるよう伝える。
 
+### .NET の CI は、aetos382/actions の composite action で共通にする
+
+.NET のビルドとテストの CI は、aetos382/actions に composite action として置き、各リポジトリのワークフローから呼ぶ（2026-12-22 に決定）。
+
+- CI を持つ BlueBlaze、Logora、PSAsync2 は、ビルドとテストを流すところは同じで、カバレッジの集計、テスト結果の表示、binlog の保存のやり方がばらばらである（[survey.md](survey.md) の「CI」）。意図した違いではなく、別々に書いた結果に見える。
+- 再利用可能ワークフローではなく、ステップ単位の composite action にする。BlueBlaze の submodule と LexiconGenerator の CLI のビルド、PSAsync2 のパッケージの保存のように、リポジトリ固有の準備が CI の中に入り込むので、呼ぶ側が前後に自分のステップを置けるほうが合う。Dev Container Features の CI は再利用可能ワークフローだが、あれはプラグインが CI ワークフローを丸ごと持ち、リポジトリ固有のジョブを別のワークフローに置く前提である。
+- action の切り分けと、カバレッジの集計に使う道具は、実装のときに決める。
+
 ### MSBuild の SDK は、Directory.Build.props の `<Sdk Name="..." />` の 1 行で読み込ませる
 
 MSBuild の設定を SDK で配るとき、利用側は Directory.Build.props に `<Sdk Name="..." />` を 1 行書くだけにする（2026-12-22 に決定）。csproj の `Sdk` 属性は変えない。`Microsoft.NET.Sdk`、`MSTest.Sdk`、`Microsoft.Build.NoTargets` のどのプロジェクトにも効かせるためである。
