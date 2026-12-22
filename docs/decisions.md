@@ -130,7 +130,7 @@ MSBuild の設定を SDK で配るとき、利用側は Directory.Build.props �
 - 利用側との取り決め：`CustomAfterMicrosoftCommonTargets` は、上書きせず、`$(CustomAfterMicrosoftCommonTargets);<ファイル>` と追記する。値には複数のファイルが入っている前提で扱う。csproj から設定するのはまれなので、この制約は受け入れる。この取り決めは、SDK が読むプロパティの名前などと同じく、SDK の公開 API として SDK の文書に書く。
 - SDK は、後半が読み込まれなかったことを、Sdk.props に置いた `Target` で検出してビルドのエラーにする。取り決めを破ったときに、黙って設定が効かなくなるのを防ぐためである。
 
-SDK は、Sdk.props と Sdk.targets を Directory.Build.props と Directory.Build.targets から `<Import ... Sdk="..." />` で別々に読み込む形にも対応させる。この形で読み込まれたときは、後半がまだ読み込まれていなければ、Sdk.targets が読み込む。Sdk.targets は、`$(DirectoryBuildTargetsPath)` が空でないことで、Directory.Build.targets から読み込まれたことを見分ける。この形で読み込む利用側には、上の取り決めは要らない。既定の書き方を `<Sdk Name="..." />` の 1 行にするのは、利用側に書く行が少なく、dotnet/reproducible-builds などの既存の SDK の使い方とも揃うためである。
+SDK は、Sdk.props と Sdk.targets を Directory.Build.props と Directory.Build.targets から `<Import ... Sdk="..." />` で別々に読み込む形にも対応させる。この形で読み込まれたときは、後半がまだ読み込まれていなければ、Sdk.targets が読み込む。Sdk.targets は、`$(MicrosoftCommonPropsHasBeenImported)` が `true` であることで、Directory.Build.targets から読み込まれたことを見分ける。`$(DirectoryBuildTargetsPath)` は、利用側が Directory.Build.targets の場所を変えるために先に設定できるので、見分けるのに使わない。この形で読み込む利用側には、上の取り決めは要らない。既定の書き方を `<Sdk Name="..." />` の 1 行にするのは、利用側に書く行が少なく、dotnet/reproducible-builds などの既存の SDK の使い方とも揃うためである。
 
 SDK は、.NET SDK 11 以降を前提にせず、.NET SDK 10 でも動くようにする（2026-12-22 に決定）。配布するライブラリで net10.0 のサポートを残すので（「テスト プロジェクトは net11.0 にし、配布するライブラリは net10.0 のサポートを残す」）、利用側には .NET SDK 10 でビルドするリポジトリがありうるためである。
 
@@ -202,9 +202,9 @@ PSAsync2 と BlueBlaze には、`merge "ours"` の定義もある。EventSourceT
 
 Sdk.props と Sdk.targets を別々に読み込む形で、Sdk.targets に後半の予備の読み込みを持たせたときの結果は、次のとおりである。.NET SDK 11.0.101 と 10.0.405 の両方で確かめ、結果は同じだった（2026-12-22）。
 
-- Microsoft.Common.targets は、Microsoft.Common.CurrentVersion.targets（末尾で `CustomAfterMicrosoftCommonTargets` を読み込む）を読み込んだあとで、Directory.Build.targets を読み込む。`DirectoryBuildTargetsPath` は、その直前に設定される。そのため、Sdk.targets は、`$(DirectoryBuildTargetsPath)` が空でないことで Directory.Build.targets から読み込まれたことを見分けられ、その時点で後半が読み込まれたかどうかも分かる。
+- Microsoft.Common.targets は、Microsoft.Common.CurrentVersion.targets（末尾で `CustomAfterMicrosoftCommonTargets` を読み込む）を読み込んだあとで、Directory.Build.targets を読み込む。そのため、Directory.Build.targets から読み込まれた Sdk.targets は、その時点で後半が読み込まれたかどうかが分かる。`MicrosoftCommonPropsHasBeenImported` は、Microsoft.Common.props が Directory.Build.props を読み込んだ後で設定するので、Directory.Build.props の中で読み込まれた場合と見分けられる。
 - この形では、利用側が csproj や `-p:` で `CustomAfterMicrosoftCommonTargets` を上書きしても、後半は Sdk.targets から読み込まれ、利用側のファイルも読み込まれる。後半はどの場合も 1 回だけ読み込まれ、MSB4011 の警告は出ない。`MSTest.Sdk` と `Microsoft.Build.NoTargets` のプロジェクトでも同じである。
-- 同じ SDK を `<Sdk Name="..." />` の 1 行で読み込んだときは、上書きすると後半は読み込まれず、検査用の `Target` がビルドを止める。Sdk.targets は Directory.Build.props の中で読み込まれ、そのときは `DirectoryBuildTargetsPath` が空なので、予備の読み込みは働かない。
+- 同じ SDK を `<Sdk Name="..." />` の 1 行で読み込んだときは、上書きすると後半は読み込まれず、検査用の `Target` がビルドを止める。Sdk.targets は Directory.Build.props の中で読み込まれ、そのときは `MicrosoftCommonPropsHasBeenImported` が空なので、予備の読み込みは働かない。
 
 SDK のバージョンは、どちらの書き方でも、global.json の `msbuild-sdks` に書いたものが使われる。2 つのバージョンを置いたフィードで、global.json を書き換えると、Sdk.props も Sdk.targets も書いたバージョンのものに切り替わった。`msbuild-sdks` に書かないと、SDK を解決できないエラーでビルドが止まる。.NET SDK 11.0.101 と 10.0.405 の両方で確かめた（2026-12-22）。
 
