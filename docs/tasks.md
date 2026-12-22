@@ -12,7 +12,14 @@
 - C# のビルドの約束事：msbuild-sdks の文書を正本にし、agent-plugins のプラグインで配る。Copilot にも効かせたいもの（Logora の AGENTS.md など）は、写す方式にする。
 - そのリポジトリ固有のこと：各リポジトリの CLAUDE.md。
 
-2026-12-22 に、MSBuild と NuGet の設定ファイル、.editorconfig、.globalconfig、.gitattributes、.gitignore、CI、エージェント向けの文書を見比べた。結果と共通化の候補は [survey.md](survey.md) にある。次は、候補のうちどれを、どの形で（msbuild-sdks の SDK、テンプレート、actions、agent-plugins）実装するかを決める。
+2026-12-22 に、MSBuild と NuGet の設定ファイル、.editorconfig、.globalconfig、.gitattributes、.gitignore、CI、エージェント向けの文書を見比べた。結果と共通化の候補は [survey.md](survey.md) にある。
+
+パッケージで配れないファイルの配り方は決めた（[decisions.md](decisions.md) の「パッケージで配れないファイルは、.NET 固有のプラグインの skill で配り、テンプレートは使わない」と「aetos382/agent-plugins#19 は再開せず、.NET 固有のプラグインを別に作る」）。まだ決めていないのは、次のことである。
+
+- MSBuild の設定（props、targets、.globalconfig、パッケージのバージョン）を msbuild-sdks の SDK で配り、Renovate で追従させるか。Claude は、SDK と skill の併用を勧めた。aetos382/agent-plugins#19 を閉じたときのコメントには、.NET の方針の案がある。SDK に入れる globalconfig の `global_level` を、リポジトリの `.globalconfig`（100）より小さくすること、一部のリポジトリだけで使う設定は SDK の中で MSBuild のプロパティで切り替えること、などである。
+- SDK と skill のバージョンを独立にするか。Claude は、独立にすることを勧めた。その場合は、2 つの間の取り決めを公開 API として扱う。取り決めとは、SDK が読むプロパティの名前、SDK が前提にするファイルの場所、.globalconfig の命名スタイルの名前である。skill は、前提にする SDK のバージョンの範囲を持つ。
+- skill の正本をどこに置くか。Claude は、msbuild-sdks に置いて agent-plugins の marketplace から参照する案を勧めた。取り決めの変更を 1 つのプル リクエストに収められるためである。
+- CI を actions の共通の action にするか。
 
 情報収集が終わったら、大文字のリポジトリを `repositories.txt` と `customizations.codespaces.repositories` から外す。
 

@@ -51,6 +51,26 @@ aetos382/mega-repo では、道具のリポジトリ（dotfiles、devcontainer-f
 
 msbuild-sdks にはまだコミットがない。一覧には入れて clone し、空のリポジトリの clone で出る警告はエラーにしない。
 
+### パッケージで配れないファイルは、.NET 固有のプラグインの skill で配り、テンプレートは使わない
+
+.editorconfig、.gitattributes、.gitignore、NuGet.config のように、各リポジトリの直下にファイルとして要るものは、.NET 固有のプラグインの skill で配る。初回の展開も、その後の追従も、同じ skill で行う。`dotnet new` のテンプレートは使わない（2026-12-22 に決定）。
+
+- `dotnet new` は、パラメーターをコマンドのオプションで受け取るだけで、途中でユーザーに問い合わせて分岐できない。必須のパラメーターが欠けていると、エラーで終わる。
+- 配る先の多くは既存のリポジトリで、リポジトリごとに手が入っている（[survey.md](survey.md)）。正本の変更を取り込むときに、その部分を残すかどうかの判断が要る。
+- テンプレートで初回を作り、追従を skill で行うと、同じ正本から 2 通りの形で配ることになる。
+
+aetos382/agent-plugins#19 を not planned で閉じたときのコメント（2026-12-21）は、パッケージで配れないものを「変えたときに手で配る」としていた。この決定はそれを置き換える。
+
+### aetos382/agent-plugins#19 は再開せず、.NET 固有のプラグインを別に作る
+
+#19 は、`dev-container-feature-development:init-repository` を Feature 固有の層と汎用の層に分け、汎用の層を新しいプラグインに移す計画だった。2026-12-21 に not planned で閉じられている。これを再開せず、.NET 固有のプラグインを別に作る（2026-12-22 に決定）。
+
+- init-repository と .NET のリポジトリで重なるのは、renovate.json の preset の参照、.gitattributes の土台、LICENSE、ruleset と ask ルールの案内くらいで、小さい。
+- 共通の層を作るには、init-repository を分けて別のプラグインに移す必要がある。プラグインのスキルが `${CLAUDE_PLUGIN_ROOT}` で参照できるのは、自分のプラグインのファイルだけだからである。
+- 調査、計画（Create、Update、Keep）、適用、手作業の案内という init-repository の流れには、.NET 固有のプラグインでもならう。
+
+.NET 固有のプラグインを作っていく中で、init-repository との重複が多くなったら、別に検討する。
+
 ## 調査で分かった事実
 
 ### 配下に clone しても、親ディレクトリの設定は C# のビルドに混ざらない
