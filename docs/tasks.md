@@ -18,7 +18,7 @@
 
 - MSBuild の設定（props、targets、.globalconfig、パッケージのバージョン）を msbuild-sdks の SDK で配り、Renovate で追従させるか。Claude は、SDK と skill の併用を勧めた。aetos382/agent-plugins#19 を閉じたときのコメントには、.NET の方針の案がある。SDK に入れる globalconfig の `global_level` を、リポジトリの `.globalconfig`（100）より小さくすること、一部のリポジトリだけで使う設定は SDK の中で MSBuild のプロパティで切り替えること、などである。
 - SDK と skill のバージョンを独立にするか。Claude は、独立にすることを勧めた。その場合は、2 つの間の取り決めを公開 API として扱う。取り決めとは、SDK が読むプロパティの名前、SDK が前提にするファイルの場所、.globalconfig の命名スタイルの名前である。skill は、前提にする SDK のバージョンの範囲を持つ。
-- skill の正本をどこに置くか。Claude は、msbuild-sdks に置いて agent-plugins の marketplace から参照する案を勧めた。取り決めの変更を 1 つのプル リクエストに収められるためである。
+- skill の正本をどこに置くか。Claude は、はじめ msbuild-sdks に置いて agent-plugins の marketplace から参照する案を勧めた。取り決めの変更を 1 つのプル リクエストに収められるためである。その後、agent-plugins を多数のプラグインの置き場にする前提が分かり（[decisions.md](decisions.md) の「roslyn-skills を agent-plugins に統合し、補助ツールを file-based app に戻す」）、agent-plugins に置くほうが自然だと見直した。
 - CI を actions の共通の action にするか。
 
 情報収集が終わったら、大文字のリポジトリを `repositories.txt` と `customizations.codespaces.repositories` から外す。
@@ -35,3 +35,17 @@ BlueBlaze の Renovate のプル リクエスト #400（「Update .NET SDK versi
 - Logora には、まだプロジェクトがない。ビルドとテストは `bash eng/*.sh` を通す（テスト プロジェクトがないと `dotnet test` が落ちるため、直接呼ばない）。
 - SDK 11 の `dotnet test` は、`--results-directory` を指定しないと、`UseArtifactsOutput` のリポジトリでは `artifacts/test/` の下に結果を出力する。`--results-directory` は `dotnet test` 自身のオプションとして渡す。`--` のあとにも書くと、テストの実行ファイルに 2 回渡って、終了コード 5 で終わる。
 - EventSourceToolkit の `Test1.TestMethod1`（GeneratedEventListener.Tests）は、`EventListenerEmitter` が未実装で失敗するので、`[Ignore]` で一時的に無効にしてある。
+
+## 2. roslyn-skills の agent-plugins への統合
+
+[decisions.md](decisions.md) の「roslyn-skills を agent-plugins に統合し、補助ツールを file-based app に戻す」の作業。最優先ではないので、1 の情報収集と、それに続くハーネスの実装を先に進める（2026-12-22 にユーザーが決定）。着手するときは、次の順に進める。
+
+1. roslyn-skills の中で、補助ツールを file-based app に戻し、テストと evals が通ることを確かめる。プラグインが検査する側のリポジトリの中にあるとき、そのリポジトリの Directory.Build.props や Directory.Packages.props がスクリプトのビルドに混ざるかどうかも、ここで確かめる。
+2. agent-plugins でブランチを作り、roslyn-skills を取り込む。スキルとスクリプトは `plugins/<新しい名前>/` に、テスト、evals、.NET のビルド設定は `plugins/` の外に置く。.NET のビルド設定をリポジトリの直下に置かないのは、file-based app が祖先のディレクトリの設定を読み込むと見られるためである。開発方針は `.claude/rules/<新しい名前>.md` に移す。CI と Renovate の nuget の対象も整える。2 つのリポジトリはどちらも sha1 なので、履歴を持ち込める。
+3. roslyn-skills をアーカイブし、nuget.org の `Aetos.RoslynSkills.Tools` を非推奨にする。どちらもユーザーが手で行う。
+
+まだ決めていないことは、次のとおりである。
+
+- プラグインの新しい名前。名前を変えると、スキルの呼び出しと、利用側の設定ファイルのパス（`.claude/roslyn-skills/add-diagnostic.md`）も変わる。
+- agent-plugins の CLAUDE.md は、プラグインを構成するスクリプトを Bash に限っている。このプラグインのスクリプトを C# の file-based app にすることを、例外としてどこに書くか。
+- roslyn-skills の履歴を持ち込むか。

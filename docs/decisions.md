@@ -71,6 +71,14 @@ aetos382/agent-plugins#19 を not planned で閉じたときのコメント（20
 
 .NET 固有のプラグインを作っていく中で、init-repository との重複が多くなったら、別に検討する。
 
+### roslyn-skills を agent-plugins に統合し、補助ツールを file-based app に戻す
+
+roslyn-skills のプラグインを agent-plugins に移し、roslyn-skills はアーカイブする（2026-12-22 に決定）。agent-plugins は、多数のプラグインを置く前提で名付けたリポジトリで、devcontainer-feature-development を作った時点で、roslyn-skills を統合するつもりだった。roslyn-skills という名前は、配るのがスキルだけでなくプラグインなので、もう合っていない。
+
+スキルが呼ぶ補助ツールは、NuGet パッケージ（`Aetos.RoslynSkills.Tools`、`dotnet tool exec` で実行）から、プラグインに同梱する file-based app（`dotnet <file>.cs`）に戻す方向で検討する。ツールにしたのは roslyn-skills の 86adc71（2026-09-04）で、バージョンをスキルの文書の 3 か所に書いて `/release` で揃えること、NuGet.org への公開、公開までの間に未公開のバージョンを呼ぶことが、その手間として残っている。file-based app なら、スクリプトはプラグインと同じバージョンで届く。NuGet の公開が要らなくなるので、統合の障りも減る。
+
+統合を止める強い理由はなかった。agent-plugins に .NET の CI と Renovate の nuget の対象が加わること、公開済みの NuGet パッケージは消せず非推奨にして残すことは、受け入れる。
+
 ## 調査で分かった事実
 
 ### 配下に clone しても、親ディレクトリの設定は C# のビルドに混ざらない
