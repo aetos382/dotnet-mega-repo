@@ -91,6 +91,21 @@ SDK は nuget.org に公開する（2026-12-22 に決定）。GitHub Packages �
 
 SDK の中身の作り方は、aetos382/agent-plugins#19 を閉じたときのコメント（2026-12-21）の方針に従う。SDK に入れる globalconfig の `global_level` は、リポジトリの `.globalconfig`（100）より小さい値を明示する。一部のリポジトリだけで使う設定は、別のパッケージにせず、SDK の中で MSBuild のプロパティで切り替える。フォルダー単位の例外は、そのフォルダーの `.editorconfig` に書く。
 
+### SDK と skill は別々にバージョンを付ける
+
+msbuild-sdks の SDK と、.NET 固有のプラグインの skill は、別々にバージョンを付けて、別々に上げる（2026-12-22 に決定）。
+
+揃えても、利用側では揃わない。SDK は Renovate が global.json の 1 行を上げたときに新しくなり、skill が配るコピーは、そのリポジトリで skill を実行したときに新しくなる。そのため、SDK は新しく、コピーは古い、という組み合わせが普通に起きる。番号を揃えると、中身の変わらないリリースが片方に増えるだけである。
+
+代わりに、2 つの間の取り決めを次のように扱う。
+
+- SDK は、取り決めを公開 API として扱う。名前を変えたり消したりするのは破壊的変更とし、メジャー バージョン（0.x の間はマイナー バージョン）を上げる。取り決めは次のものである。
+  - SDK が読むプロパティの名前（`CLSCompliant`、`IsRoslynComponent` など）。
+  - SDK が前提にするファイルの場所（パッケージに同梱する直下の README.md など）。
+  - .globalconfig の命名スタイルの名前。コピー側の .editorconfig で同じ名前を再定義すると、SDK 側の規則まで書き換わる（PSAsync2 の `Tests/.editorconfig` のコメント）。
+  - `<Sdk Name="..." />` の 1 行で読み込むときは、`CustomAfterMicrosoftCommonTargets` を上書きせず追記すること（「MSBuild の SDK は、Directory.Build.props の `<Sdk Name="..." />` の 1 行で読み込ませる」）。
+- skill は、前提にする SDK のバージョンの範囲を持つ。実行時に global.json の SDK のバージョンを確かめ、範囲の外なら、先に SDK を上げるよう伝える。
+
 ### MSBuild の SDK は、Directory.Build.props の `<Sdk Name="..." />` の 1 行で読み込ませる
 
 MSBuild の設定を SDK で配るとき、利用側は Directory.Build.props に `<Sdk Name="..." />` を 1 行書くだけにする（2026-12-22 に決定）。csproj の `Sdk` 属性は変えない。`Microsoft.NET.Sdk`、`MSTest.Sdk`、`Microsoft.Build.NoTargets` のどのプロジェクトにも効かせるためである。
