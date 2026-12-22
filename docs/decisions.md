@@ -122,3 +122,10 @@ PSAsync2 と BlueBlaze には、`merge "ours"` の定義もある。EventSourceT
 - SDK が値を設定すると、空のときだけ入る既定のパス（`$(MSBuildExtensionsPath)\v$(MSBuildToolsVersion)\Custom.After.Microsoft.Common.targets`）は入らなくなる。
 
 `<Sdk>` 要素が、書いたファイルの先頭と末尾に読み込みを差し込むのは、設計どおりの挙動として扱われている。dotnet/msbuild#4249 で、MSBuild のメンテナーは `<Sdk>` 要素をプロジェクト ファイル本体でだけ使うよう勧めている。同じ issue に、Directory.Build.props と Directory.Build.targets で `<Import ... Sdk="..." />` を分けて書く回避策がある。
+
+プロジェクト側でも `CustomAfterMicrosoftCommonTargets` を設定したときの結果は、次のとおりである（2026-12-22 に確かめた）。
+
+- csproj で上書きすると、SDK の後半は読み込まれない。コマンド ラインの `-p:` で渡したときも同じである。Directory.Build.props で `<Sdk>` 要素より後に上書きしたときも、`<Sdk>` 要素が Sdk.props をファイルの先頭に差し込むので、同じになる。
+- csproj で `$(CustomAfterMicrosoftCommonTargets);<ファイル>` と追記すれば、SDK の後半もプロジェクトのファイルも読み込まれる。
+- Directory.Build.targets で設定した値は、`CustomAfterMicrosoftCommonTargets` を読み込む時点より後に評価されるので、効かない。SDK の有無に関わらない。
+- 読み込まれなかったことは、SDK の Sdk.props に置いた `Target`（`BeforeTargets="PrepareForBuild"`）で、後半のファイルが設定する印のプロパティを確かめれば、ビルドのエラーにできる。`Target` は評価が終わってから動くためである。
