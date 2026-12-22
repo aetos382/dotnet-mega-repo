@@ -26,7 +26,9 @@ dotnet feature の `version` に `11.0` を指定する。`additionalVersions` �
 
 global.json の `rollForward: disable` は完全一致を求める。`latestFeature` は、メジャーとマイナーが同じものしか選ばない。移行前の global.json のままだと、10.0.302、10.0.400、11.0.100-preview.7.26381.103 を完全一致で抱えることになる。そのため、global.json を持つリポジトリを `"version": "11.0.100"` と `"rollForward": "latestFeature"` に揃える。
 
-SDK のメジャーが上がると、同梱のアナライザーも変わる。そのため、各リポジトリでビルドを通してから、ブランチとプル リクエストで入れる。利用側への Codespaces の権限を contents、workflows、pull_requests の write にしているのは、この作業のためである。
+大文字のリポジトリでは、この Codespace でビルドやプロパティの評価をして、情報を集めるために上げる。global.json が 10.x のままだと、評価の時点で SDK の解決に失敗する。
+
+SDK のメジャーが上がると、同梱のアナライザーも変わる。そのため、各リポジトリでビルドを通してから、ブランチとプル リクエストで入れる。大文字のリポジトリへの Codespaces の権限を contents、workflows、pull_requests の write にしているのは、この作業のためである。
 
 ### テスト プロジェクトは net11.0 にし、配布するライブラリは net10.0 のサポートを残す
 
@@ -35,7 +37,9 @@ devcontainer にはランタイム 11 しかないので、net10.0 のテスト�
 - 配布するライブラリとツールは、net10.0 のサポートを残す。.NET 11 は LTS ではないため。net11.0 のテストから net10.0 のライブラリを参照するのは問題ない。その代わり、配布物を、ランタイム 10 の上でテストする場所はなくなる。
 - LearnAsync は学習用なので、.NET 10 をサポートしなくてよい。
 
-### dotnet-harness-test は利用側の 1 つとして扱う
+### 大文字のリポジトリは情報収集のためだけに入れ、ハーネスは dotnet-harness-test で試す
+
+大文字のリポジトリは、共通化や再利用ができそうなものを見定めるための情報源として、このワークスペースに入れている。情報収集が終わったら、このワークスペースから外す（リポジトリそのものは消さない）。ハーネスの使い方は、その後 dotnet-harness-test で確かめる。大文字のリポジトリへのハーネスの導入は、dotnet-harness-test での実装が成熟してから、dotnet-mega-repo の外で行う。進め方の全体は CLAUDE.md の「目的」にある（2026-12-22 に決定）。
 
 dotnet-harness-test は、直下に Directory.Build.props や NuGet.config を置いてよい。このリポジトリの直下には、MSBuild と NuGet の設定ファイルを置かない。
 

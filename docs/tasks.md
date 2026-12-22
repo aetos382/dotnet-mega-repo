@@ -17,7 +17,7 @@
 
 ## 2. global.json を 11.0 に上げる
 
-global.json を持つ 7 リポジトリで、`"version": "11.0.100"` と `"rollForward": "latestFeature"` に揃える。各リポジトリでビルドとテストを通し、リポジトリごとにブランチとプル リクエストで入れる。
+情報収集の準備として、この Codespace で各リポジトリをビルドし、プロパティを評価できるようにする。global.json を持つ 7 リポジトリで、`"version": "11.0.100"` と `"rollForward": "latestFeature"` に揃える。各リポジトリでビルドとテストを通し、リポジトリごとにブランチとプル リクエストで入れる。
 
 | リポジトリ | 移行前の固定 | 注意点 |
 | --- | --- | --- |
@@ -37,18 +37,18 @@ Logora 以外の 6 リポジトリでは、`chore/sdk-11` ブランチからプ�
 
 - ビルドは 7 リポジトリとも通る。テストも通る。EventSourceToolkit の `Test1.TestMethod1`（GeneratedEventListener.Tests）は、`EventListenerEmitter` が未実装で SDK に関係なく失敗するので、`[Ignore]` で一時的に無効にした。
 - SDK に連動するパッケージ（`Microsoft.NET.ILLink.Tasks` など）のバージョンと、テストの TFM が変わるので、`packages.lock.json` も変わる。CI はロックファイルを固定して復元するので、ロックファイルも一緒にコミットする。
-- Logora にはまだテスト プロジェクトがない。`dotnet test` は直接呼ばず、`eng/test.sh` を使う。Logora の global.json を変えるかは、各リポジトリの CLAUDE.md の見直し（下の 3）と合わせて決める。
+- Logora にはまだテスト プロジェクトがない。`dotnet test` は直接呼ばず、`eng/test.sh` を使う。Logora の global.json はまだ変えていない。Logora の CLAUDE.md は、コードの修正とコミットに明示的な指示を求めている。
 - BlueBlaze のビルドには、submodule（`submodules/atproto`）と LexiconGenerator の CLI が要る。submodule は `.devcontainer/post-create.sh` が取得する。CLI は、CI と同じく `dotnet publish` してから `-p:BlueBlazeGeneratorCliExe=<パス>` で渡す。テストは、.NET Framework のテスト プロジェクトを含むので、`--framework net11.0` で流す。
 - BlueBlaze の Renovate のプル リクエスト #400 は、SDK 11 に上げると不要になる。
 
-## 3. 各リポジトリの CLAUDE.md の見直し
+## 3. 情報収集（CLAUDE.md の「目的」の 1）
 
-各リポジトリの CLAUDE.md の記述を絶対視せず、見直す。複数のリポジトリで共有できる記述は、次のように分けて置く案がある（2026-12-22 時点の案で、未決定）。
+大文字のリポジトリの Directory.Build.props、.editorconfig、.globalconfig、Directory.Packages.props などを見比べ、共通化や再利用ができそうなものを見定める。見定めたものは、小文字のリポジトリ（csproj の設定などは msbuild-sdks の MSBuild SDK）に実装する。
+
+各リポジトリの CLAUDE.md の記述も、絶対視せずに見比べる。複数のリポジトリで共有できる記述は、次のように分けて置く案がある（2026-12-22 時点の案で、未決定）。
 
 - ユーザー個人の作業の好み：dotfiles のユーザー スコープ。
 - C# のビルドの約束事：msbuild-sdks の文書を正本にし、agent-plugins のプラグインで配る。Copilot にも効かせたいもの（Logora の AGENTS.md など）は、写す方式にする。
 - そのリポジトリ固有のこと：各リポジトリの CLAUDE.md。
 
-## 4. 共通部分の洗い出し（本題）
-
-利用側の Directory.Build.props、.editorconfig、.globalconfig、Directory.Packages.props などを見比べ、共通している部分を洗い出す。抽出したものは msbuild-sdks に MSBuild SDK として置く。
+情報収集が終わったら、大文字のリポジトリを `repositories.txt` と `customizations.codespaces.repositories` から外す。

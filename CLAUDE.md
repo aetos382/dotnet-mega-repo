@@ -11,9 +11,17 @@ aetos382 の C# 関係のリポジトリを、1 つの Codespace でまとめて
 複数の C# リポジトリで共有できるベスト プラクティス（csproj の共通設定、アナライザー設定など）を、ハーネス系のリポジトリで一元管理する。
 
 - 命名規則: kebab-case（小文字始まり）はハーネス系、PascalCase（大文字始まり）はハーネスを使う側のプロダクション コード。
-- 進め方: 大文字のリポジトリから再利用できる要素を抽出してハーネスに移し、大文字のリポジトリに導入して生きたサンプルにする。
 - 共有する csproj の設定などは、`msbuild-sdks` に MSBuild SDK として置く。手本は [microsoft/MSBuildSdks](https://github.com/microsoft/MSBuildSdks)。
-- `dotnet-harness-test` は、ハーネスを利用する側の暫定サンプル。大文字のリポジトリが生きたサンプルになったら廃止する。
+
+次の順に進める。今は 1 の段階である。
+
+1. 大文字のリポジトリから情報を集め、共通化や再利用ができそうなものを見定める。
+2. 見定めたものを、小文字のリポジトリ（ハーネス）に実装する。
+3. 情報収集が終わったら、大文字のリポジトリをこのワークスペースから外す。その後は、実装したものの使い方を `dotnet-harness-test` で確かめる。
+4. `dotnet-harness-test` での実装が十分に成熟したら、大文字のリポジトリに導入していく。この作業は dotnet-mega-repo の外で行う。
+5. 大文字のリポジトリがハーネスの使い方のサンプルになったら、`dotnet-harness-test` はリポジトリごと削除する。
+
+「ワークスペースから外す」は、`repositories.txt` と `customizations.codespaces.repositories` から外すことで、リポジトリそのものは消さない。
 
 ## 道具のリポジトリの扱い
 
@@ -21,12 +29,14 @@ aetos382 の C# 関係のリポジトリを、1 つの Codespace でまとめて
 
 - 道具の改善を自分から提案するのは、本題に要るときだけにする。作業の途中で気づいたことは、作業の報告の中で 1 行で触れるだけにする。
 
-## 利用側のリポジトリの扱い
+## 大文字のリポジトリの扱い
 
-このリポジトリは、利用側のリポジトリ（BlueBlaze、EventSourceToolkit、LearnAsync、Logora、PSAsync2、RoslynTesting、dotnet-harness-test）を仕上げる場所ではない。それらから共通部分を抽出するための場所である。
+大文字のリポジトリ（BlueBlaze、EventSourceToolkit、LearnAsync、Logora、PSAsync2、RoslynTesting）は、情報収集のためにこのワークスペースに入れている。仕上げる場所でも、ハーネスを導入する場所でもない。
 
-- 利用側のリポジトリへの変更は、共通部分の抽出と、抽出したものの導入に要るものだけにする。この Codespace でビルドできるようにするための変更（global.json の更新など）は、抽出の準備として含める。
-- 利用側のリポジトリの中身（未実装の機能、失敗するテスト、文書の誤りなど）に作業の途中で気づいたときは、直さず、作業の報告の中で 1 行で触れるだけにする。
+- 大文字のリポジトリへの変更は、情報収集に要るものだけにする。この Codespace でビルドやプロパティの評価ができるようにするための変更（global.json の更新など）は、これに含める。
+- 大文字のリポジトリの中身（未実装の機能、失敗するテスト、文書の誤りなど）に作業の途中で気づいたときは、直さず、作業の報告の中で 1 行で触れるだけにする。
+
+ハーネスを導入して使い方を試すのは、`dotnet-harness-test` で行う。
 
 ## このリポジトリへのコミット
 
@@ -50,15 +60,15 @@ aetos382 の C# 関係のリポジトリを、1 つの Codespace でまとめて
 | `repos/devcontainer-features` | Dev Container Features。このリポジトリの `devcontainer.json` もここの feature を使う。 | ハーネス |
 | `repos/dotfiles` | dotfiles。private。 | ハーネス（書き込みは下の制約あり） |
 | `repos/renovate-presets` | Renovate の共有 preset。 | ハーネス |
-| `repos/dotnet-harness-test` | ハーネスを利用する側の暫定サンプル（旧 common-harness-test）。 | 利用側 |
-| `repos/BlueBlaze` | 利用側。 | 利用側 |
-| `repos/EventSourceToolkit` | 利用側。 | 利用側 |
-| `repos/LearnAsync` | `Task` を模倣して C# の非同期メソッドを理解するための Toy-code。 | 利用側 |
-| `repos/Logora` | 利用側。実装のルールは `AGENTS.md` にある。 | 利用側 |
-| `repos/PSAsync2` | 利用側。 | 利用側 |
-| `repos/RoslynTesting` | 利用側。 | 利用側 |
+| `repos/dotnet-harness-test` | ハーネスの使い方を試す実験用のリポジトリ（旧 common-harness-test）。 | 利用側 |
+| `repos/BlueBlaze` | 情報収集の対象。 | 利用側 |
+| `repos/EventSourceToolkit` | 情報収集の対象。 | 利用側 |
+| `repos/LearnAsync` | 情報収集の対象。`Task` を模倣して C# の非同期メソッドを理解するための Toy-code。 | 利用側 |
+| `repos/Logora` | 情報収集の対象。実装のルールは `AGENTS.md` にある。 | 利用側 |
+| `repos/PSAsync2` | 情報収集の対象。 | 利用側 |
+| `repos/RoslynTesting` | 情報収集の対象。 | 利用側 |
 
-Codespaces のトークンの権限は `.devcontainer/devcontainer.json` の `customizations.codespaces.repositories` に書いてある。ハーネスは contents、workflows、issues、pull_requests、actions が write。利用側は contents、workflows、pull_requests が write（global.json を上げるときに、SDK のバージョンを直接書いたワークフローも直すため）。
+Codespaces のトークンの権限は `.devcontainer/devcontainer.json` の `customizations.codespaces.repositories` に書いてある。ハーネスは contents、workflows、issues、pull_requests、actions が write。利用側（大文字のリポジトリと dotnet-harness-test）は contents、workflows、pull_requests が write。大文字のリポジトリは、global.json を上げるときに、SDK のバージョンを直接書いたワークフローも直すため。dotnet-harness-test は、ハーネスを導入して試すため。
 
 リポジトリを足すときは、`repositories.txt` と `customizations.codespaces.repositories` の両方に足す。権限の変更は、Codespace を作り直さないと効かない。
 
