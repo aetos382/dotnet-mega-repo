@@ -79,6 +79,17 @@ roslyn-skills のプラグインを agent-plugins に移し、roslyn-skills は�
 
 統合を止める強い理由はなかった。agent-plugins に .NET の CI と Renovate の nuget の対象が加わること、公開済みの NuGet パッケージは消せず非推奨にして残すことは、受け入れる。
 
+### MSBuild の SDK は、Directory.Build.props の `<Sdk Name="..." />` の 1 行で読み込ませる
+
+MSBuild の設定を SDK で配るとき、利用側は Directory.Build.props に `<Sdk Name="..." />` を 1 行書くだけにする（2026-12-22 に決定）。csproj の `Sdk` 属性は変えない。`Microsoft.NET.Sdk`、`MSTest.Sdk`、`Microsoft.Build.NoTargets` のどのプロジェクトにも効かせるためである。
+
+`<Sdk>` 要素は、Sdk.targets も Directory.Build.props の中で読み込む（「調査で分かった事実」の「自前の MSBuild SDK を Directory.Build.props と Directory.Build.targets から読み込むとき」）。そこで、csproj のプロパティを条件にする後半は、SDK が自分の Sdk.props で `CustomAfterMicrosoftCommonTargets` に追記して、評価の終わり近くで読み込ませる。
+
+- 利用側との取り決め：`CustomAfterMicrosoftCommonTargets` は、上書きせず、`$(CustomAfterMicrosoftCommonTargets);<ファイル>` と追記する。値には複数のファイルが入っている前提で扱う。csproj から設定するのはまれなので、この制約は受け入れる。この取り決めは、SDK が読むプロパティの名前などと同じく、SDK の公開 API として SDK の文書に書く。
+- SDK は、後半が読み込まれなかったことを、Sdk.props に置いた `Target` で検出してビルドのエラーにする。取り決めを破ったときに、黙って設定が効かなくなるのを防ぐためである。
+
+Sdk.props と Sdk.targets を、Directory.Build.props と Directory.Build.targets から `<Import ... Sdk="..." />` で別々に読み込む形もあった。この形なら取り決めは要らないが、利用側に書く行が増え、dotnet/reproducible-builds などの既存の SDK の使い方とも揃わないので、採らなかった。
+
 ## 調査で分かった事実
 
 ### 配下に clone しても、親ディレクトリの設定は C# のビルドに混ざらない
