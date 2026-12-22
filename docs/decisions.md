@@ -87,6 +87,8 @@ roslyn-skills のプラグインを agent-plugins に移し、roslyn-skills は�
 - SDK の中身はリポジトリにないので、あるリポジトリで書き換えて他に戻し忘れる、ということが起きない。survey で見た差の多くは、この種類のずれだった。
 - 頻繁に変わるもの（パッケージのバージョン、アナライザーの設定、条件付きのプロパティ）ほど、SDK で配れる。コピーするしかないファイルは、小さく、めったに変わらない。
 
+SDK は nuget.org に公開する（2026-12-22 に決定）。GitHub Packages にすると、public のリポジトリでも、restore のたびに認証が要り、CI、Codespace、ローカルのそれぞれでトークンを渡すことになるためである。公開には trusted publishing（OIDC）を使い、API キーを保存しない。nuget.org のパッケージは消せないので、安定するまでは 0.x のバージョンで公開する。
+
 SDK の中身の作り方は、aetos382/agent-plugins#19 を閉じたときのコメント（2026-12-21）の方針に従う。SDK に入れる globalconfig の `global_level` は、リポジトリの `.globalconfig`（100）より小さい値を明示する。一部のリポジトリだけで使う設定は、別のパッケージにせず、SDK の中で MSBuild のプロパティで切り替える。フォルダー単位の例外は、そのフォルダーの `.editorconfig` に書く。
 
 ### MSBuild の SDK は、Directory.Build.props の `<Sdk Name="..." />` の 1 行で読み込ませる

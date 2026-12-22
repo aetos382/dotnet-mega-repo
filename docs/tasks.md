@@ -16,7 +16,6 @@
 
 配り方は決めた。MSBuild の設定は msbuild-sdks の SDK で、パッケージで配れないファイルは .NET 固有のプラグインの skill で配る（[decisions.md](decisions.md) の「MSBuild の設定は、msbuild-sdks の MSBuild SDK で配る」「パッケージで配れないファイルは、.NET 固有のプラグインの skill で配り、テンプレートは使わない」「aetos382/agent-plugins#19 は再開せず、.NET 固有のプラグインを別に作る」）。まだ決めていないのは、次のことである。
 
-- SDK の公開先。Claude は nuget.org を勧めた。GitHub Packages にすると、public のリポジトリでも、restore のたびに認証が要るためである。
 - SDK と skill のバージョンを独立にするか。Claude は、独立にすることを勧めた。その場合は、2 つの間の取り決めを公開 API として扱う。取り決めとは、SDK が読むプロパティの名前、SDK が前提にするファイルの場所、.globalconfig の命名スタイルの名前、`CustomAfterMicrosoftCommonTargets` を上書きせず追記すること（[decisions.md](decisions.md) の「MSBuild の SDK は、Directory.Build.props の `<Sdk Name="..." />` の 1 行で読み込ませる」）である。skill は、前提にする SDK のバージョンの範囲を持つ。
 - skill の正本をどこに置くか。Claude は、はじめ msbuild-sdks に置いて agent-plugins の marketplace から参照する案を勧めた。取り決めの変更を 1 つのプル リクエストに収められるためである。その後、agent-plugins を多数のプラグインの置き場にする前提が分かり（[decisions.md](decisions.md) の「roslyn-skills を agent-plugins に統合し、補助ツールを file-based app に戻す」）、agent-plugins に置くほうが自然だと見直した。
 - CI を actions の共通の action にするか。
