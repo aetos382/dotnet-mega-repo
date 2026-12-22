@@ -14,10 +14,10 @@ devcontainer-features
 dotfiles
 renovate-presets
 
-# ハーネスの使い方を試す実験用
+# 使わなくなった実験用。ユーザーがリポジトリを削除したら外す。
 dotnet-harness-test
 
-# 情報収集の対象。収集が終わったら、customizations.codespaces.repositories と合わせて外す。
+# 情報収集とハーネスの導入の対象。導入が終わったら、customizations.codespaces.repositories と合わせて外す。
 BlueBlaze
 EventSourceToolkit
 LearnAsync

@@ -17,7 +17,7 @@
 
 配り方は決めた。MSBuild の設定は msbuild-sdks の SDK で、パッケージで配れないファイルは .NET 固有のプラグインの skill で配る（[decisions.md](decisions.md) の「MSBuild の設定は、msbuild-sdks の MSBuild SDK で配る」「パッケージで配れないファイルは、.NET 固有のプラグインの skill で配り、テンプレートは使わない」「aetos382/agent-plugins#19 は再開せず、.NET 固有のプラグインを別に作る」）。CI は、aetos382/actions の composite action で共通にする（「.NET の CI は、aetos382/actions の composite action で共通にする」）。
 
-情報収集が終わったら、大文字のリポジトリを `repositories.txt` と `customizations.codespaces.repositories` から外す。
+ハーネスの導入が終わったら、大文字のリポジトリを `repositories.txt` と `customizations.codespaces.repositories` から外す。
 
 ### 準備で済ませたこと
 
@@ -39,7 +39,17 @@ BlueBlaze の Renovate のプル リクエスト #400（「Update .NET SDK versi
 1. msbuild-sdks の MSBuild SDK。`Aetos.Build.Sdk` を nuget.org で公開している（最新は、2026-12-23 に公開した 0.1.1）。直すところが見つかったら、新しいバージョンを出す。
 2. agent-plugins の .NET 固有のプラグイン。パッケージで配れないファイルを配る skill を持つ。
 3. aetos382/actions の .NET の CI の composite action。
-4. dotnet-harness-test で使い方を確かめる。公開した 0.1.1 の SDK を、小さなソリューション（ライブラリ、アナライザー、MSTest のテスト）で試し、restore、ビルド、テストが通ることを確かめた。
+
+SDK は、2 と 3 を待たずに、大文字のリポジトリに次の順で導入する。前のものが済んでから次に進む。
+
+1. RoslynTesting。小さく、`netstandard2.0` のプロジェクトが多い。
+2. PSAsync2。複数の TFM（`net481` を含む）とアナライザーがあり、CI もある。
+3. EventSourceToolkit と LearnAsync。
+4. BlueBlaze。最も大きく、CI も Renovate も動いているので、SDK が落ち着いてから導入する。
+
+Logora にはプロジェクトがまだないので、いつ導入してもよい。
+
+dotnet-harness-test は、ユーザーが削除したら、`repositories.txt` と `customizations.codespaces.repositories` と CLAUDE.md の表から外す。
 
 気をつけること。
 
