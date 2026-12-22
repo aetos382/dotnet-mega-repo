@@ -17,29 +17,18 @@
 
 ## 2. global.json を 11.0 に上げる
 
-情報収集の準備として、この Codespace で各リポジトリをビルドし、プロパティを評価できるようにする。global.json を持つ 7 リポジトリで、`"version": "11.0.100"` と `"rollForward": "latestFeature"` に揃える。各リポジトリでビルドとテストを通し、リポジトリごとにブランチとプル リクエストで入れる。
+情報収集の準備として、この Codespace で各リポジトリをビルドし、プロパティを評価できるようにする。global.json を持つ 7 リポジトリのうち、Logora 以外の 6 つは 2026-12-22 に `"version": "11.0.100"`、`"rollForward": "latestFeature"` に揃え、テスト プロジェクトを net11.0 にした（[decisions.md](decisions.md) の「テスト プロジェクトは net11.0 にし、配布するライブラリは net10.0 のサポートを残す」）。
 
-| リポジトリ | 移行前の固定 | 注意点 |
-| --- | --- | --- |
-| BlueBlaze | 10.0.302 disable | `release.yml` が `dotnet-version: 10.0.x` を直接書いている。Renovate のプル リクエスト #400（`renovate/net-sdk-version`、10.0.405 への更新）が open のまま残っている。Renovate のブランチにはコミットを足さない。 |
-| EventSourceToolkit | 10.0.400 disable | — |
-| LearnAsync | 11.0.100-preview.7.26381.103 disable | — |
-| Logora | 10.0.100 latestFeature | CLAUDE.md で、コードの修正とコミットは明示的な指示があるときだけ、と決めている。検証のための一時的な変更にも許諾が要る。ビルドとテストは `bash eng/*.sh` を通す。プル リクエストの前に implementation-reviewer に渡す。 |
-| PSAsync2 | 10.0.302 disable | — |
-| RoslynTesting | 10.0.400 disable | — |
-| roslyn-skills | 10.0.100 latestFeature | CI が global.json に頼らず、ワークフロー（`ci.yml`、`draft-release.yml`、`publish.yml`）で `dotnet-version: '10.0.400'` と正確なパッチに固定している。CLAUDE.md の「SDK は `global.json` で `rollForward: disable` 固定」は、今の global.json と食い違っている。 |
+残っているのは次のものである。
 
-SDK 11.0 では同梱のアナライザーが変わるので、新しい警告が出るかもしれない。global.json を持つ 7 リポジトリはどれも、Directory.Build.props で `TreatWarningsAsErrors` を false にしている（2026-12-22 に確認）。新しい警告でビルドは落ちない。出た警告をどう扱うかは、各リポジトリでビルドしてから決める。
+- **Logora**：global.json は 10.0.100 latestFeature のまま。Logora の CLAUDE.md は、コードの修正とコミットに明示的な指示を求めている。リポジトリの外に写して試したときは、SDK 11 でビルドが通った。テスト プロジェクトはまだない。ビルドとテストは `bash eng/*.sh` を通す（テスト プロジェクトがないと `dotnet test` が落ちるため、直接呼ばない）。
+- **BlueBlaze の Renovate のプル リクエスト #400**（SDK を 10.0.405 に上げるもの）：SDK 11 に上げたので不要になったが、open のまま。閉じるかはユーザーが決める。
 
-### 進み具合（2026-12-22）
+### ビルドとテストの手順で気をつけること
 
-Logora 以外の 6 リポジトリでは、`chore/sdk-11` ブランチからプル リクエストを作った（BlueBlaze #537、EventSourceToolkit #1、LearnAsync #1、PSAsync2 #2、RoslynTesting #1、roslyn-skills #13）。マージされたら、この節から消す。テスト プロジェクトは net11.0 にした（[decisions.md](decisions.md) の「テスト プロジェクトは net11.0 にし、配布するライブラリは net10.0 のサポートを残す」）。Logora は、リポジトリの外に写してビルドだけを試した。
-
-- ビルドは 7 リポジトリとも通る。テストも通る。EventSourceToolkit の `Test1.TestMethod1`（GeneratedEventListener.Tests）は、`EventListenerEmitter` が未実装で SDK に関係なく失敗するので、`[Ignore]` で一時的に無効にした。
-- SDK に連動するパッケージ（`Microsoft.NET.ILLink.Tasks` など）のバージョンと、テストの TFM が変わるので、`packages.lock.json` も変わる。CI はロックファイルを固定して復元するので、ロックファイルも一緒にコミットする。
-- Logora にはまだテスト プロジェクトがない。`dotnet test` は直接呼ばず、`eng/test.sh` を使う。Logora の global.json はまだ変えていない。Logora の CLAUDE.md は、コードの修正とコミットに明示的な指示を求めている。
-- BlueBlaze のビルドには、submodule（`submodules/atproto`）と LexiconGenerator の CLI が要る。submodule は `.devcontainer/post-create.sh` が取得する。CLI は、CI と同じく `dotnet publish` してから `-p:BlueBlazeGeneratorCliExe=<パス>` で渡す。テストは、.NET Framework のテスト プロジェクトを含むので、`--framework net11.0` で流す。
-- BlueBlaze の Renovate のプル リクエスト #400 は、SDK 11 に上げると不要になる。
+- BlueBlaze のビルドには、submodule（`submodules/atproto`）と LexiconGenerator の CLI が要る。submodule は `.devcontainer/post-create.sh` が取得する。CLI は、CI と同じく `dotnet publish Generators/LexiconGenerator/Cli/LexiconGenerator.Cli.csproj -o <ディレクトリ>` で作り、`-p:BlueBlazeGeneratorCliExe=<ディレクトリ>/BlueBlaze.LexiconGenerator.Cli` で渡す。テストは、.NET Framework のテスト プロジェクトを含むので、`--framework net11.0` で流す。
+- SDK 11 の `dotnet test` は、`--results-directory` を指定しないと、`UseArtifactsOutput` のリポジトリでは `artifacts/test/` の下に結果を出力する。`--results-directory` は `dotnet test` 自身のオプションとして渡す。`--` のあとにも書くと、テストの実行ファイルに 2 回渡って、終了コード 5 で終わる。
+- EventSourceToolkit の `Test1.TestMethod1`（GeneratedEventListener.Tests）は、`EventListenerEmitter` が未実装で失敗するので、`[Ignore]` で一時的に無効にしてある。
 
 ## 3. 情報収集（CLAUDE.md の「目的」の 1）
 
