@@ -56,6 +56,7 @@ aetos382 の C# 関係のリポジトリを、1 つの Codespace でまとめて
 | --- | --- | --- |
 | `repos/msbuild-sdks` | 共有する MSBuild SDK の置き場。中身はまだない。 | ハーネス |
 | `repos/roslyn-skills` | Roslyn アナライザー開発用の Claude Code プラグインと補助ツール。 | ハーネス |
+| `repos/csharp-polyfills` | C# のポリフィルのソース パッケージ（`Aetos.CSharpPolyfills`）。 | ハーネス |
 | `repos/actions` | 共通の GitHub Actions の action。 | ハーネス |
 | `repos/agent-plugins` | Claude Code プラグインの marketplace（`aetos382`）。 | ハーネス |
 | `repos/devcontainer-features` | Dev Container Features。このリポジトリの `devcontainer.json` もここの feature を使う。 | ハーネス |

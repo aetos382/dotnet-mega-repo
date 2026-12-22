@@ -5,6 +5,7 @@
 # ハーネス（C#）
 msbuild-sdks
 roslyn-skills
+csharp-polyfills
 
 # ハーネス（道具）
 actions

@@ -51,7 +51,7 @@
 - `IsRoslynComponent` が `true` のときに `EnforceExtendedAnalyzerRules`、`DevelopmentDependency`、`IncludeBuildOutput` を `false`、`SuppressDependenciesWhenPacking` を設定するのは、Logora 以外の 5 つである（Logora にはまだプロジェクトがない）。
 - `Authors` を `aetos` にしているのは EventSourceToolkit、Logora、RoslynTesting だけである。
 - `GeneratePackageOnBuild`（Release で既定 `true`）は BlueBlaze と LearnAsync、`GenerateSBOM`（Release で既定 `true`）は BlueBlaze、LearnAsync、PSAsync2 にある。
-- `UsePolyfills` が `true` のとき直下の `Polyfills/**/*.cs` をリンクで取り込む仕組みが、BlueBlaze と LearnAsync にある。LearnAsync には `Polyfills/` が無く、使われていない。EventSourceToolkit と PSAsync2 は、代わりに `Aetos.CSharpPolyfills` パッケージを参照している。
+- `UsePolyfills` が `true` のとき直下の `Polyfills/**/*.cs` をリンクで取り込む仕組みが、BlueBlaze と LearnAsync にある。LearnAsync には `Polyfills/` が無く、使われていない。EventSourceToolkit と PSAsync2 は、代わりに `Aetos.CSharpPolyfills` パッケージを参照している（バージョンは 0.2.1 と 0.1.2）。このパッケージは csharp-polyfills（ハーネス）のもので、BlueBlaze の `Polyfills/` にあるファイルをすべて含み、さらに `CollectionBuilderAttribute`、`EnumerableExtensions`、`MaybeNullWhenAttribute`、`NotNullWhenAttribute` を持つ（2026-12-22 時点の 0.2.1）。C# 14 未満と SDK 10 未満ではエラーを出す targets も同梱している。
 - PSAsync2 だけが `*.resx` の `ClassName` を `$(RootNamespace).<ファイル名>` にしている（ResxSourceGenerator 用）。
 - Logora だけが、`RootNamespace` を空なら `AssemblyName` にしている。
 
