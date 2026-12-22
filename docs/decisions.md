@@ -114,3 +114,11 @@ PSAsync2 と BlueBlaze には、`merge "ours"` の定義もある。EventSourceT
 - Directory.Build.props に `<Sdk Name="..." />` と書くと、Sdk.props だけでなく Sdk.targets も、Directory.Build.props の中で読み込まれる。Sdk.targets からは、csproj の本体で設定する `TargetFramework` などのプロパティが見えない。
 - Directory.Build.props に `<Import Project="Sdk.props" Sdk="..." />`、Directory.Build.targets に `<Import Project="Sdk.targets" Sdk="..." />` と分けて書くと、Sdk.targets から csproj のプロパティが見える。バージョンは、どちらの書き方でも global.json の `msbuild-sdks` から決まる。
 - SDK の Sdk.props で設定した `UseArtifactsOutput` と `ArtifactsPath` は、Directory.Build.props に直接書いたときと同じように効く。SDK の中の `$(MSBuildThisFileDirectory)` はパッケージの中を指すので、リポジトリの直下は `$(DirectoryBuildPropsPath)` から求める。
+
+`<Sdk Name="..." />` の 1 行だけで、SDK の後半を csproj の本体より後に読み込ませることもできる。SDK の Sdk.props で、後半のファイルを `CustomAfterMicrosoftCommonTargets` に追記する（`$(CustomAfterMicrosoftCommonTargets);<後半のファイル>`）。これは dotnet/msbuild#4222 で MSBuild のメンテナーが勧めている方法である。2026-12-22 に、次のことを確かめた。
+
+- `Microsoft.NET.Sdk`、`MSTest.Sdk`（4.5.2）、`Microsoft.Build.NoTargets`（3.7.134）のどのプロジェクトでも、後半のファイルから csproj のプロパティが見える。
+- それより前に別の仕組みが `CustomAfterMicrosoftCommonTargets` に入れていた値も、読み込まれ続ける。セミコロン区切りの値に対する `Exists(...)` の条件も通る。元の値を退避して自前のファイルから読み込む書き方でも、同じ結果になる。
+- SDK が値を設定すると、空のときだけ入る既定のパス（`$(MSBuildExtensionsPath)\v$(MSBuildToolsVersion)\Custom.After.Microsoft.Common.targets`）は入らなくなる。
+
+`<Sdk>` 要素が、書いたファイルの先頭と末尾に読み込みを差し込むのは、設計どおりの挙動として扱われている。dotnet/msbuild#4249 で、MSBuild のメンテナーは `<Sdk>` 要素をプロジェクト ファイル本体でだけ使うよう勧めている。同じ issue に、Directory.Build.props と Directory.Build.targets で `<Import ... Sdk="..." />` を分けて書く回避策がある。
