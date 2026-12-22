@@ -91,4 +91,6 @@ devcontainer には .NET SDK 11.0 だけを入れる。global.json で 10.x や 
 
 ## `dotfiles` への書き込み
 
-`aetos382/dotfiles` は Codespaces の個人用 dotfiles にも指定しているため、Codespace からは push も API での書き込み（`gh pr merge` など）もできない（[community discussion #209613](https://github.com/orgs/community/discussions/209613)）。設定の誤りではないので、`devcontainer.json` や credential helper を調べ直さない。`gh auth login` で credential helper を差し替える方法も、GitHub MCP サーバーなど別の経路で書き込む方法も使わない。`dotfiles` の変更が要るときは、トピック ブランチにコミットしたうえで、私に手動で頼む。
+`aetos382/dotfiles` は Codespaces の個人用 dotfiles にも指定しているため、Codespace からは push も API での書き込み（`gh pr merge` など）もできない（[community discussion #209613](https://github.com/orgs/community/discussions/209613)）。`customizations.codespaces.repositories` に write の権限を書いてあっても、実際には書き込めない。設定の誤りではないので、`devcontainer.json` や credential helper を調べ直さない。`gh auth login` で credential helper を差し替える方法も、GitHub MCP サーバーなど別の経路で書き込む方法も使わない。
+
+`dotfiles` へのプル リクエストは、この Codespace ではなく、別の Codespace で作る。`dotfiles` の変更が要るときは、この Codespace ではトピック ブランチにコミットするところまでにして、別の Codespace で作業するよう私に頼む。
