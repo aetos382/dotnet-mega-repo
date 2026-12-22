@@ -6,10 +6,11 @@
 
 大文字のリポジトリの Directory.Build.props、.editorconfig、.globalconfig、Directory.Packages.props などを見比べ、共通化や再利用ができそうなものを見定める。見定めたものは、小文字のリポジトリ（csproj の設定などは msbuild-sdks の MSBuild SDK）に実装する。
 
-各リポジトリの CLAUDE.md の記述も、絶対視せずに見比べる。複数のリポジトリで共有できる記述は、次のように分けて置く案がある（2026-12-22 時点の案で、未決定）。
+各リポジトリの CLAUDE.md の記述も、絶対視せずに見比べる。複数のリポジトリで共有できる記述は、次のように分けて置く（2026-12-22 時点）。C# のビルドの約束事のうち、リポジトリを跨いで共通のものを dotfiles に入れてよいことは、ユーザーが決めた。将来、ほかのエージェントにも対応させるためである。細かい分け方は、実装の中で決める。
 
-- ユーザー個人の作業の好み：dotfiles のユーザー スコープ。
-- C# のビルドの約束事：msbuild-sdks の文書を正本にし、agent-plugins のプラグインで配る。Copilot にも効かせたいもの（Logora の AGENTS.md など）は、写す方式にする。
+- ユーザー個人の作業の好みと、SDK のバージョンに関わらない C# の約束事：dotfiles のユーザー スコープ。C# の約束事は、C# 以外のリポジトリでコンテキストを使わないよう、`paths` 付きの rules にする案がある。BlueBlaze の `.claude/rules/dotnet.md`（プロジェクトやパッケージ参照の操作は `dotnet` コマンドで行う）や、Logora の AGENTS.md の一部（警告を放置しない、抑制には理由を書く）が当たる。すでに dotfiles の `CLAUDE.common.md` には、「dotnet test」と「MSTest」の節がある。
+- SDK との取り決め（`CustomAfterMicrosoftCommonTargets` は追記する、など）：SDK の文書に書き、.NET 固有のプラグインから参照する。SDK のバージョンごとに変わりうるのに、ユーザー スコープにはバージョンがないためである。
+- GitHub 上で動くエージェント（Copilot のクラウドのエージェントやコード レビュー）にも効かせたいもの：リポジトリに置く。それらは dotfiles を読まないためである。Logora の `.github/copilot-instructions.md` などが当たる。
 - そのリポジトリ固有のこと：各リポジトリの CLAUDE.md。
 
 2026-12-22 に、MSBuild と NuGet の設定ファイル、.editorconfig、.globalconfig、.gitattributes、.gitignore、CI、エージェント向けの文書を見比べた。結果と共通化の候補は [survey.md](survey.md) にある。
