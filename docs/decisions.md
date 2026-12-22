@@ -172,6 +172,11 @@ nuget.org に公開したパッケージは消せないので、直接 push せ�
 
 `Aetos.Build.Sdk` で、コンパイラーに読み込ませるパッケージ（アナライザーやソース ジェネレーター）を配るときは、対応する最も古い .NET SDK のコンパイラーで動くバージョンにする必要がある。
 
+### SBOM は付けず、IsAotCompatible は共通の既定値にしない
+
+- `Microsoft.Sbom.Targets` と `GenerateSBOM` は、SDK で配らず、各リポジトリからも外す（2026-12-23 に決定）。BlueBlaze と LearnAsync では、SDK を導入するときに外す。
+- `Aetos.Build.Sdk` は、`IsAotCompatible` を既定で `true` にしない（2026-12-23 に決定）。`true` にすると、対応を確かめていなくても、アセンブリにトリミングできるという印が付くためである。対応するプロジェクトが自分で設定する。PSAsync2 に導入して、リフレクションを使うコードの IL2070 で気づいた。0.1.1 までは既定で `true` になる。
+
 ## 調査で分かった事実
 
 ### 配下に clone しても、親ディレクトリの設定は C# のビルドに混ざらない
@@ -189,6 +194,14 @@ VS Code が Git リポジトリを探すのは、既定では深さ 1 までで�
 ### Codespaces のトークンが届く範囲
 
 Codespaces の `GITHUB_TOKEN` が届くのは、既定ではそのリポジトリだけである。`customizations.codespaces.repositories` に書くと、作成時に承認を求められたうえで、他のリポジトリにも届く。public のリポジトリは、読むだけなら権限がなくても clone できる。prebuild 中のトークンで他のリポジトリを clone できるかは確かめていないので、clone は post-create で行っている。
+
+### C# Dev Kit がロックファイルを書き換える
+
+C# Dev Kit は、`repos/` の下のプロジェクトを `/tmp` の一時的なソリューションにまとめて、自動で restore する。その結果、`packages.lock.json` に意図しない差分が出る（2026-12-23 に確かめた）。この差分はコミットせずに捨てる。
+
+- global.json の `msbuild-sdks` は、ソリューションから restore するときは、ソリューションの場所から上に向かって探される。`/tmp` のソリューションからは、各リポジトリの global.json が見つからない。
+- `Aetos.Build.Sdk` が見つからないと、restore はエラーにせず、読み込まないまま進む。中央管理が無効になり、NU1015 で失敗して、ロックファイルが空の内容で上書きされる。外側に置いたソリューションからの `dotnet restore` で再現した。リポジトリの中の `.slnx` から restore すれば起きない。
+- `<Sdk Name="Aetos.Build.Sdk" Version="0.1.1" />` のようにバージョンを直接書けば、外側から restore しても起きない。
 
 ### 各リポジトリの Git hook
 
