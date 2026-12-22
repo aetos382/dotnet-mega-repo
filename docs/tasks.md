@@ -40,11 +40,10 @@ BlueBlaze の Renovate のプル リクエスト #400（「Update .NET SDK versi
 2. agent-plugins の .NET 固有のプラグイン。パッケージで配れないファイルを配る skill を持つ。
 3. aetos382/actions の .NET の CI の composite action。
 
-SDK は、2 と 3 を待たずに、大文字のリポジトリに次の順で導入する。前のものが済んでから次に進む。RoslynTesting には、2026-12-23 に 0.1.1 を導入した。導入するときは、`MSTest.Sdk` も 4.5.3 に揃え、SBOM を外す。RoslynTesting の `MSTest.Sdk` は、まだ 4.4.0 である。
+SDK は、2 と 3 を待たずに、大文字のリポジトリに次の順で導入する。前のものが済んでから次に進む。RoslynTesting と PSAsync2 には、2026-12-23 に 0.1.1 を導入した。導入するときは、`MSTest.Sdk` も 4.5.3 に揃え、SBOM を外す。RoslynTesting の `MSTest.Sdk` は、まだ 4.4.0 である。PSAsync2 は、SDK を 0.1.1 より後のバージョンに上げるときに、Directory.Build.props の `IsAotCompatible` を消す（既定値が要らなくなるため）。
 
-1. PSAsync2。複数の TFM（`net481` を含む）とアナライザーがあり、CI もある。
-2. EventSourceToolkit と LearnAsync。
-3. BlueBlaze。最も大きく、CI も Renovate も動いているので、SDK が落ち着いてから導入する。
+1. EventSourceToolkit と LearnAsync。
+2. BlueBlaze。最も大きく、CI も Renovate も動いているので、SDK が落ち着いてから導入する。
 
 Logora にはプロジェクトがまだないので、いつ導入してもよい。
 
