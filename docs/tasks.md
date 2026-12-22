@@ -31,15 +31,24 @@ global.json を持つ 7 リポジトリで、`"version": "11.0.100"` と `"rollF
 
 SDK 11.0 では同梱のアナライザーが変わるので、新しい警告が出るかもしれない。global.json を持つ 7 リポジトリはどれも、Directory.Build.props で `TreatWarningsAsErrors` を false にしている（2026-12-22 に確認）。新しい警告でビルドは落ちない。出た警告をどう扱うかは、各リポジトリでビルドしてから決める。
 
-### 2026-12-22 の試行結果
+### 進み具合（2026-12-22）
 
-Logora 以外の 6 リポジトリでは `chore/sdk-11` ブランチで global.json を書き換えた（未コミット）。Logora は、リポジトリの外に写して試した。
+Logora 以外の 6 リポジトリでは、`chore/sdk-11` ブランチにコミットした（push はまだ）。テスト プロジェクトは net11.0 にした（[decisions.md](decisions.md) の「テスト プロジェクトは net11.0 にし、配布するライブラリは net10.0 のサポートを残す」）。Logora は、リポジトリの外に写してビルドだけを試した。
 
-- ビルドは 7 リポジトリとも通った。SDK に連動する `Microsoft.NET.ILLink.Tasks` のバージョンが上がるので、`packages.lock.json` も変わる。CI はロックファイルを固定して復元するので、ロックファイルも一緒にコミットする。
-- テスト プロジェクトの多くが net10.0 を対象にしており、.NET 11 のランタイムしかない devcontainer では起動しない。`DOTNET_ROLL_FORWARD=Major` で .NET 11 のランタイムで動かすと、EventSourceToolkit の `Test1.TestMethod1`（GeneratedEventListener.Tests）の 1 件を除いて通った。この 1 件が .NET 11 のランタイムのせいなのかは、.NET 10 のランタイムで流さないと切り分けられない。
-- Logora にはまだテスト プロジェクトがない。`dotnet test` は直接呼ばず、`eng/test.sh` を使う。
-- BlueBlaze のビルドには、submodule（`submodules/atproto`）と LexiconGenerator の CLI が要る。submodule は `.devcontainer/post-create.sh` が取得する。CLI は、CI と同じく、CLI を `dotnet publish` してから `-p:BlueBlazeGeneratorCliExe=<パス>` で渡す。テストは、.NET Framework のテスト プロジェクトを含むので、`--framework net10.0` で流す。
+- ビルドは 7 リポジトリとも通る。テストは、EventSourceToolkit の `Test1.TestMethod1`（GeneratedEventListener.Tests）の 1 件を除いて通る。この 1 件が移行前から失敗していたのかは、まだ切り分けていない。
+- SDK に連動するパッケージ（`Microsoft.NET.ILLink.Tasks` など）のバージョンと、テストの TFM が変わるので、`packages.lock.json` も変わる。CI はロックファイルを固定して復元するので、ロックファイルも一緒にコミットする。
+- Logora にはまだテスト プロジェクトがない。`dotnet test` は直接呼ばず、`eng/test.sh` を使う。Logora の global.json を変えるかは、各リポジトリの CLAUDE.md の見直し（下の 3）と合わせて決める。
+- BlueBlaze のビルドには、submodule（`submodules/atproto`）と LexiconGenerator の CLI が要る。submodule は `.devcontainer/post-create.sh` が取得する。CLI は、CI と同じく `dotnet publish` してから `-p:BlueBlazeGeneratorCliExe=<パス>` で渡す。テストは、.NET Framework のテスト プロジェクトを含むので、`--framework net11.0` で流す。
+- BlueBlaze の Renovate のプル リクエスト #400 は、SDK 11 に上げると不要になる。
 
-## 3. 共通部分の洗い出し（本題）
+## 3. 各リポジトリの CLAUDE.md の見直し
+
+各リポジトリの CLAUDE.md の記述を絶対視せず、見直す。複数のリポジトリで共有できる記述は、次のように分けて置く案がある（2026-12-22 時点の案で、未決定）。
+
+- ユーザー個人の作業の好み：dotfiles のユーザー スコープ。
+- C# のビルドの約束事：msbuild-sdks の文書を正本にし、agent-plugins のプラグインで配る。Copilot にも効かせたいもの（Logora の AGENTS.md など）は、写す方式にする。
+- そのリポジトリ固有のこと：各リポジトリの CLAUDE.md。
+
+## 4. 共通部分の洗い出し（本題）
 
 利用側の Directory.Build.props、.editorconfig、.globalconfig、Directory.Packages.props などを見比べ、共通している部分を洗い出す。抽出したものは msbuild-sdks に MSBuild SDK として置く。

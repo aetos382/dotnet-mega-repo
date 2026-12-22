@@ -28,6 +28,13 @@ global.json の `rollForward: disable` は完全一致を求める。`latestFeat
 
 SDK のメジャーが上がると、同梱のアナライザーも変わる。そのため、各リポジトリでビルドを通してから、ブランチとプル リクエストで入れる。利用側への Codespaces の権限を contents、workflows、pull_requests の write にしているのは、この作業のためである。
 
+### テスト プロジェクトは net11.0 にし、配布するライブラリは net10.0 のサポートを残す
+
+devcontainer にはランタイム 11 しかないので、net10.0 のテストは起動しない。net10.0 でビルドしたものの `runtimeconfig.json` は Microsoft.NETCore.App 10.0 を求め、既定の `rollForward`（`Minor`）ではメジャーをまたいで 11 へは進まないためである。ランタイム 10 は devcontainer に入れず、テスト プロジェクトの TFM を net11.0 にする（2026-12-22 に決定）。
+
+- 配布するライブラリとツールは、net10.0 のサポートを残す。.NET 11 は LTS ではないため。net11.0 のテストから net10.0 のライブラリを参照するのは問題ない。その代わり、配布物を、ランタイム 10 の上でテストする場所はなくなる。
+- LearnAsync は学習用なので、.NET 10 をサポートしなくてよい。
+
 ### dotnet-harness-test は利用側の 1 つとして扱う
 
 dotnet-harness-test は、直下に Directory.Build.props や NuGet.config を置いてよい。このリポジトリの直下には、MSBuild と NuGet の設定ファイルを置かない。
