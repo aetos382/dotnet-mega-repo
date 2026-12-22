@@ -22,7 +22,7 @@
 残っているのは次のものである。
 
 - **Logora**：プル リクエスト #19 で、global.json を 11.0.100 に、Logora 自身の devcontainer の SDK を 11.0.101 に上げた（2026-12-22）。マージされたら、この項目を消す。テスト プロジェクトはまだない。ビルドとテストは `bash eng/*.sh` を通す（テスト プロジェクトがないと `dotnet test` が落ちるため、直接呼ばない）。
-- **BlueBlaze の Renovate のプル リクエスト #400**（「Update .NET SDK version」）：SDK 11 に上げたあと、Renovate が、global.json を 11.0.100 から 11.0.101 に、BlueBlaze 自身の devcontainer の dotnet feature を 10.0.302 から 10.0.405 に上げる内容に作り直した。BlueBlaze 自身の devcontainer は SDK 10 のままで、global.json（11.0）を満たせない。どう扱うかはユーザーが決める。
+- **BlueBlaze の Renovate のプル リクエスト #400**（「Update .NET SDK version」）：SDK 11 に上げたあと、Renovate が、global.json を 11.0.100 から 11.0.101 に、BlueBlaze 自身の devcontainer の dotnet feature を 10.0.302 から 10.0.405 に上げる内容に作り直した。BlueBlaze 自身の devcontainer は SDK 10 のままで、global.json（11.0）を満たせない。BlueBlaze の devcontainer は、このワークスペースの情報収集には使わないので、#400 は放置する（2026-12-22 にユーザーが決定）。対応は要らない。
 
 ### ビルドとテストの手順で気をつけること
 
