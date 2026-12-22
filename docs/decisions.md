@@ -71,6 +71,13 @@ aetos382/agent-plugins#19 を not planned で閉じたときのコメント（20
 
 .NET 固有のプラグインを作っていく中で、init-repository との重複が多くなったら、別に検討する。
 
+.NET 固有のプラグインは、agent-plugins の `plugins/<名前>/` に置く（2026-12-22 に決定）。msbuild-sdks に置いて、agent-plugins の marketplace から `git-subdir` で参照する案もあった。
+
+- agent-plugins は、多数のプラグインを置く前提のリポジトリである（「roslyn-skills を agent-plugins に統合し、補助ツールを file-based app に戻す」）。
+- agent-plugins の CLAUDE.md にあるプラグインの開発の決まりが、そのまま効く。
+- skill が配るのは .editorconfig などのテキストなので、agent-plugins に .NET のビルドは要らない。
+- msbuild-sdks に置く利点は、SDK と skill の取り決めを変えるときに 1 つのプル リクエストに収まることだった。SDK と skill は別々にバージョンを付け、skill は前提にする SDK のバージョンの範囲を持つので（「SDK と skill は別々にバージョンを付ける」）、SDK を先に出して、あとから skill を出せば足りる。
+
 ### roslyn-skills を agent-plugins に統合し、補助ツールを file-based app に戻す
 
 roslyn-skills のプラグインを agent-plugins に移し、roslyn-skills はアーカイブする（2026-12-22 に決定）。agent-plugins は、多数のプラグインを置く前提で名付けたリポジトリで、devcontainer-feature-development を作った時点で、roslyn-skills を統合するつもりだった。roslyn-skills という名前は、配るのがスキルだけでなくプラグインなので、もう合っていない。
