@@ -14,9 +14,9 @@
 
 2026-12-22 に、MSBuild と NuGet の設定ファイル、.editorconfig、.globalconfig、.gitattributes、.gitignore、CI、エージェント向けの文書を見比べた。結果と共通化の候補は [survey.md](survey.md) にある。
 
-パッケージで配れないファイルの配り方は決めた（[decisions.md](decisions.md) の「パッケージで配れないファイルは、.NET 固有のプラグインの skill で配り、テンプレートは使わない」と「aetos382/agent-plugins#19 は再開せず、.NET 固有のプラグインを別に作る」）。まだ決めていないのは、次のことである。
+配り方は決めた。MSBuild の設定は msbuild-sdks の SDK で、パッケージで配れないファイルは .NET 固有のプラグインの skill で配る（[decisions.md](decisions.md) の「MSBuild の設定は、msbuild-sdks の MSBuild SDK で配る」「パッケージで配れないファイルは、.NET 固有のプラグインの skill で配り、テンプレートは使わない」「aetos382/agent-plugins#19 は再開せず、.NET 固有のプラグインを別に作る」）。まだ決めていないのは、次のことである。
 
-- MSBuild の設定（props、targets、.globalconfig、パッケージのバージョン）を msbuild-sdks の SDK で配り、Renovate で追従させるか。Claude は、SDK と skill の併用を勧めた。aetos382/agent-plugins#19 を閉じたときのコメントには、.NET の方針の案がある。SDK に入れる globalconfig の `global_level` を、リポジトリの `.globalconfig`（100）より小さくすること、一部のリポジトリだけで使う設定は SDK の中で MSBuild のプロパティで切り替えること、などである。
+- SDK の公開先。Claude は nuget.org を勧めた。GitHub Packages にすると、public のリポジトリでも、restore のたびに認証が要るためである。
 - SDK と skill のバージョンを独立にするか。Claude は、独立にすることを勧めた。その場合は、2 つの間の取り決めを公開 API として扱う。取り決めとは、SDK が読むプロパティの名前、SDK が前提にするファイルの場所、.globalconfig の命名スタイルの名前、`CustomAfterMicrosoftCommonTargets` を上書きせず追記すること（[decisions.md](decisions.md) の「MSBuild の SDK は、Directory.Build.props の `<Sdk Name="..." />` の 1 行で読み込ませる」）である。skill は、前提にする SDK のバージョンの範囲を持つ。
 - skill の正本をどこに置くか。Claude は、はじめ msbuild-sdks に置いて agent-plugins の marketplace から参照する案を勧めた。取り決めの変更を 1 つのプル リクエストに収められるためである。その後、agent-plugins を多数のプラグインの置き場にする前提が分かり（[decisions.md](decisions.md) の「roslyn-skills を agent-plugins に統合し、補助ツールを file-based app に戻す」）、agent-plugins に置くほうが自然だと見直した。
 - CI を actions の共通の action にするか。

@@ -79,6 +79,16 @@ roslyn-skills のプラグインを agent-plugins に移し、roslyn-skills は�
 
 統合を止める強い理由はなかった。agent-plugins に .NET の CI と Renovate の nuget の対象が加わること、公開済みの NuGet パッケージは消せず非推奨にして残すことは、受け入れる。
 
+### MSBuild の設定は、msbuild-sdks の MSBuild SDK で配る
+
+大文字のリポジトリで共通の MSBuild の設定（Directory.Build.props と Directory.Build.targets の共通部分、テスト用の props と targets、.globalconfig、CodeStyle などの `GlobalPackageReference`）を、msbuild-sdks の MSBuild SDK（NuGet パッケージ）にまとめて配る（2026-12-22 に決定）。各リポジトリは global.json の `msbuild-sdks` で SDK のバージョンを指定し、Renovate がそれを更新する。
+
+- コピーにして skill で追従させる形だと、各リポジトリで skill を実行しない限り追従しない。[survey.md](survey.md) で見たバージョンのずれは、追従を人が起こす必要があったために生じている。
+- SDK の中身はリポジトリにないので、あるリポジトリで書き換えて他に戻し忘れる、ということが起きない。survey で見た差の多くは、この種類のずれだった。
+- 頻繁に変わるもの（パッケージのバージョン、アナライザーの設定、条件付きのプロパティ）ほど、SDK で配れる。コピーするしかないファイルは、小さく、めったに変わらない。
+
+SDK の中身の作り方は、aetos382/agent-plugins#19 を閉じたときのコメント（2026-12-21）の方針に従う。SDK に入れる globalconfig の `global_level` は、リポジトリの `.globalconfig`（100）より小さい値を明示する。一部のリポジトリだけで使う設定は、別のパッケージにせず、SDK の中で MSBuild のプロパティで切り替える。フォルダー単位の例外は、そのフォルダーの `.editorconfig` に書く。
+
 ### MSBuild の SDK は、Directory.Build.props の `<Sdk Name="..." />` の 1 行で読み込ませる
 
 MSBuild の設定を SDK で配るとき、利用側は Directory.Build.props に `<Sdk Name="..." />` を 1 行書くだけにする（2026-12-22 に決定）。csproj の `Sdk` 属性は変えない。`Microsoft.NET.Sdk`、`MSTest.Sdk`、`Microsoft.Build.NoTargets` のどのプロジェクトにも効かせるためである。
