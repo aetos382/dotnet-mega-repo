@@ -142,15 +142,6 @@
             "checks": "read"
           }
         },
-        "aetos382/dotnet-harness-test": {
-          "permissions": {
-            "contents": "write",
-            "workflows": "write",
-            "pull_requests": "write",
-            "statuses": "read",
-            "checks": "read"
-          }
-        },
         "aetos382/BlueBlaze": {
           "permissions": {
             "contents": "write",

@@ -40,16 +40,13 @@ BlueBlaze の Renovate のプル リクエスト #400（「Update .NET SDK versi
 2. agent-plugins の .NET 固有のプラグイン。パッケージで配れないファイルを配る skill を持つ。
 3. aetos382/actions の .NET の CI の composite action。
 
-SDK は、2 と 3 を待たずに、大文字のリポジトリに次の順で導入する。前のものが済んでから次に進む。
+SDK は、2 と 3 を待たずに、大文字のリポジトリに次の順で導入する。前のものが済んでから次に進む。RoslynTesting には、2026-12-23 に 0.1.1 を導入した。
 
-1. RoslynTesting。小さく、`netstandard2.0` のプロジェクトが多い。
-2. PSAsync2。複数の TFM（`net481` を含む）とアナライザーがあり、CI もある。
-3. EventSourceToolkit と LearnAsync。
-4. BlueBlaze。最も大きく、CI も Renovate も動いているので、SDK が落ち着いてから導入する。
+1. PSAsync2。複数の TFM（`net481` を含む）とアナライザーがあり、CI もある。
+2. EventSourceToolkit と LearnAsync。
+3. BlueBlaze。最も大きく、CI も Renovate も動いているので、SDK が落ち着いてから導入する。
 
 Logora にはプロジェクトがまだないので、いつ導入してもよい。
-
-dotnet-harness-test は、ユーザーが削除したら、`repositories.txt` と `customizations.codespaces.repositories` と CLAUDE.md の表から外す。
 
 気をつけること。
 

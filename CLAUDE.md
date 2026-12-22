@@ -62,7 +62,6 @@ aetos382 の C# 関係のリポジトリを、1 つの Codespace でまとめて
 | `repos/devcontainer-features` | Dev Container Features。このリポジトリの `devcontainer.json` もここの feature を使う。 | ハーネス |
 | `repos/dotfiles` | dotfiles。private。 | ハーネス（書き込みは下の制約あり） |
 | `repos/renovate-presets` | Renovate の共有 preset。 | ハーネス |
-| `repos/dotnet-harness-test` | 使わなくなった実験用のリポジトリ（旧 common-harness-test）。ユーザーが削除する。 | 利用側 |
 | `repos/BlueBlaze` | 情報収集とハーネスの導入の対象。 | 利用側 |
 | `repos/EventSourceToolkit` | 情報収集とハーネスの導入の対象。 | 利用側 |
 | `repos/LearnAsync` | 情報収集とハーネスの導入の対象。`Task` を模倣して C# の非同期メソッドを理解するための Toy-code。 | 利用側 |
@@ -70,7 +69,7 @@ aetos382 の C# 関係のリポジトリを、1 つの Codespace でまとめて
 | `repos/PSAsync2` | 情報収集とハーネスの導入の対象。 | 利用側 |
 | `repos/RoslynTesting` | 情報収集とハーネスの導入の対象。 | 利用側 |
 
-Codespaces のトークンの権限は `.devcontainer/devcontainer.json` の `customizations.codespaces.repositories` に書いてある。ハーネスは contents、workflows、issues、pull_requests、actions が write。利用側（大文字のリポジトリと dotnet-harness-test）は contents、workflows、pull_requests が write。大文字のリポジトリは、global.json を上げるときに、SDK のバージョンを直接書いたワークフローも直すためと、ハーネスを導入するため。
+Codespaces のトークンの権限は `.devcontainer/devcontainer.json` の `customizations.codespaces.repositories` に書いてある。ハーネスは contents、workflows、issues、pull_requests、actions が write。利用側（大文字のリポジトリ）は contents、workflows、pull_requests が write。大文字のリポジトリは、global.json を上げるときに、SDK のバージョンを直接書いたワークフローも直すためと、ハーネスを導入するため。
 
 リポジトリを足すときは、`repositories.txt` と `customizations.codespaces.repositories` の両方に足す。権限の変更は、Codespace を作り直さないと効かない。
 

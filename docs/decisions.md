@@ -10,7 +10,7 @@
 
 submodule を使わない理由は次のとおり。
 
-- 新しいリポジトリ（このリポジトリ、dotnet-harness-test、msbuild-sdks）は object format を sha256 にしてある。sha256 の親に sha1 の submodule は入らない（実験で確認済み）。
+- 新しいリポジトリ（このリポジトリ、msbuild-sdks）は object format を sha256 にしてある。sha256 の親に sha1 の submodule は入らない（実験で確認済み）。
 - subtree も使えない。sha256 のリポジトリに sha1 のリポジトリを fetch すると `fatal: mismatched algorithms: client sha256; server sha1` で失敗し、`git subtree add` も内部で fetch するため（2026-12-21 に確認）。subtree では、各リポジトリが独立した作業コピーにもならない。
 - aetos382/mega-repo で submodule が担っていたのは、配下の CLAUDE.md の読み込みと VS Code での表示だけである。どちらも、配下に clone すれば同じように効く。
 
@@ -44,7 +44,7 @@ devcontainer にはランタイム 11 しかないので、net10.0 のテスト�
 - SDK の動作は msbuild-sdks のテストで確かめているので、dotnet-harness-test の小さなソリューションで試しても、新しく分かることが少ない。既定値の過不足や、増える警告の量は、実際のコードに入れないと分からない。
 - 導入は 1 つずつ行う。ハーネスの直しが見つかるたびに、導入済みのリポジトリをすべて直すことになるのを避けるためである。nuget.org での検証は、0.1.0 で約 30 分、0.1.1 で約 50 分かかった。
 - 大文字のリポジトリへの Codespaces の権限（contents、workflows、pull_requests の write）は、導入にも足りるので、変えない。
-- dotnet-harness-test は役目がなくなったので、リポジトリごと削除する。削除はユーザーが行い、そのあとで `repositories.txt` と `customizations.codespaces.repositories` から外す。
+- dotnet-harness-test は役目がなくなったので、2026-12-23 に、ユーザーがリポジトリごと削除した。
 
 このリポジトリの直下には、MSBuild と NuGet の設定ファイルを置かない。
 
@@ -198,7 +198,7 @@ Codespaces の `GITHUB_TOKEN` が届くのは、既定ではそのリポジト�
 - verify-actions-lock：actions、agent-plugins、devcontainer-features、dotfiles、renovate-presets（gh-actions-lock v0.5.1 が要る）
 - lint-staged：BlueBlaze（`npx lint-staged` なので、npm の依存パッケージが要る）
 
-PSAsync2 と BlueBlaze には、`merge "ours"` の定義もある。EventSourceToolkit、LearnAsync、RoslynTesting、roslyn-skills、dotnet-harness-test、msbuild-sdks には `.gitconfig` がない。
+PSAsync2 と BlueBlaze には、`merge "ours"` の定義もある。EventSourceToolkit、LearnAsync、RoslynTesting、roslyn-skills、msbuild-sdks には `.gitconfig` がない。
 
 ### 自前の MSBuild SDK を Directory.Build.props と Directory.Build.targets から読み込むとき
 
