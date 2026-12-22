@@ -16,7 +16,9 @@
 
 配り方は決めた。MSBuild の設定は msbuild-sdks の SDK で、パッケージで配れないファイルは .NET 固有のプラグインの skill で配る（[decisions.md](decisions.md) の「MSBuild の設定は、msbuild-sdks の MSBuild SDK で配る」「パッケージで配れないファイルは、.NET 固有のプラグインの skill で配り、テンプレートは使わない」「aetos382/agent-plugins#19 は再開せず、.NET 固有のプラグインを別に作る」）。まだ決めていないのは、次のことである。
 
-- CI を actions の共通の action にするか。
+- CI を actions の共通の action にするか。Claude は、再利用可能ワークフローではなく、ステップ単位の composite action にする案を勧めた。BlueBlaze の submodule と LexiconGenerator の CLI のように、リポジトリ固有の準備が CI の中に入り込むためである。
+
+決めることが片付いて実装に入る前に、Codespace を作り直す。2026-12-22 に足した csharp-polyfills（[CLAUDE.md](../CLAUDE.md) のリポジトリの表）への書き込みの権限は、作り直すまで効かないためである。その段階になったら、Claude は作業を止めて、作り直しが要ることをユーザーに報告する。
 
 情報収集が終わったら、大文字のリポジトリを `repositories.txt` と `customizations.codespaces.repositories` から外す。
 
