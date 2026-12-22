@@ -1,0 +1,36 @@
+# 次の作業
+
+片付いた作業は、この文書から消す。決まったことで長く残すものは、[decisions.md](decisions.md) か CLAUDE.md に移す。
+
+## 1. Codespace を作り直しての確認
+
+2026-12-22 に、作り直した Codespace で次のことを確かめた。
+
+- `dotnet --list-sdks` が 11.0.101 だけを返す。
+- 全リポジトリが `repos/` の下に clone されている。
+- hook を定義しているリポジトリで、`include.path` が設定され、hook が登録されている。
+- gh-actions-lock v0.5.1 が入っている。
+- `.claude/settings.json` のプラグインが project スコープで入っている（`install-plugins.ps1` の動作）。
+- 配下のリポジトリのファイルを Read すると、そのリポジトリの CLAUDE.md が読み込まれる。
+
+まだ確かめていないのは、ソース管理ビューに全リポジトリが並ぶことだけである。これは、ユーザーが目で確かめる。
+
+## 2. global.json を 11.0 に上げる
+
+global.json を持つ 7 リポジトリで、`"version": "11.0.100"` と `"rollForward": "latestFeature"` に揃える。各リポジトリでビルドとテストを通し、リポジトリごとにブランチとプル リクエストで入れる。
+
+| リポジトリ | 移行前の固定 | 注意点 |
+| --- | --- | --- |
+| BlueBlaze | 10.0.302 disable | `release.yml` が `dotnet-version: 10.0.x` を直接書いている。Renovate のプル リクエスト #400（`renovate/net-sdk-version`、10.0.405 への更新）が open のまま残っている。Renovate のブランチにはコミットを足さない。 |
+| EventSourceToolkit | 10.0.400 disable | — |
+| LearnAsync | 11.0.100-preview.7.26381.103 disable | — |
+| Logora | 10.0.100 latestFeature | CLAUDE.md で、コードの修正とコミットは明示的な指示があるときだけ、と決めている。検証のための一時的な変更にも許諾が要る。ビルドとテストは `bash eng/*.sh` を通す。プル リクエストの前に implementation-reviewer に渡す。 |
+| PSAsync2 | 10.0.302 disable | — |
+| RoslynTesting | 10.0.400 disable | — |
+| roslyn-skills | 10.0.100 latestFeature | CI が global.json に頼らず、ワークフロー（`ci.yml`、`draft-release.yml`、`publish.yml`）で `dotnet-version: '10.0.400'` と正確なパッチに固定している。CLAUDE.md の「SDK は `global.json` で `rollForward: disable` 固定」は、今の global.json と食い違っている。 |
+
+SDK 11.0 では同梱のアナライザーが変わるので、新しい警告が出るかもしれない。global.json を持つ 7 リポジトリはどれも、Directory.Build.props で `TreatWarningsAsErrors` を false にしている（2026-12-22 に確認）。新しい警告でビルドは落ちない。出た警告をどう扱うかは、各リポジトリでビルドしてから決める。
+
+## 3. 共通部分の洗い出し（本題）
+
+利用側の Directory.Build.props、.editorconfig、.globalconfig、Directory.Packages.props などを見比べ、共通している部分を洗い出す。抽出したものは msbuild-sdks に MSBuild SDK として置く。

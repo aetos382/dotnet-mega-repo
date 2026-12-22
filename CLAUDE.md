@@ -27,6 +27,9 @@ aetos382 の C# 関係のリポジトリを、1 つの Codespace でまとめて
 
 決まったことや、次の作業に引き継ぐことは、このリポジトリに書いて push する。Codespace を作り直すと、ローカルの変更も `~/.claude` の下の Claude Code のメモリも消えるため。
 
+- 構成を決めたときの判断とその根拠は [docs/decisions.md](docs/decisions.md) にある。決定済みの事柄は蒸し返さない。
+- 次の作業は [docs/tasks.md](docs/tasks.md) にある。作業を始める前に読み、片付いたら更新する。
+
 ## リポジトリ
 
 `repositories.txt` のリポジトリを、`.devcontainer/post-create.sh` が `repos/` の下に clone する。`repos/` は gitignore してある。取得済みのものは clone し直さず、各リポジトリは自分の `main` で作業する。コミットの固定はしない。

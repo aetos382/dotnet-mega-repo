@@ -1,0 +1,69 @@
+# 設計判断と根拠
+
+このリポジトリの構成を決めたときの判断と、その根拠にした調査結果をまとめる。決定済みの事柄は蒸し返さない。前提が変わったときだけ見直す。
+
+## 決定事項
+
+### 各リポジトリを submodule にせず、`repos/` の下に clone する
+
+`repositories.txt` に一覧を書き、`.devcontainer/post-create.sh` が未取得のものだけを `repos/<名前>` に clone する。`.gitignore` は `/repos/` の 1 行で済む。各リポジトリは自分の `main` で作業し、コミットの固定はしない。
+
+submodule を使わない理由は次のとおり。
+
+- 新しいリポジトリ（このリポジトリ、dotnet-harness-test、msbuild-sdks）は object format を sha256 にしてある。sha256 の親に sha1 の submodule は入らない（実験で確認済み）。
+- subtree も使えない。sha256 のリポジトリに sha1 のリポジトリを fetch すると `fatal: mismatched algorithms: client sha256; server sha1` で失敗し、`git subtree add` も内部で fetch するため（2026-12-21 に確認）。subtree では、各リポジトリが独立した作業コピーにもならない。
+- aetos382/mega-repo で submodule が担っていたのは、配下の CLAUDE.md の読み込みと VS Code での表示だけである。どちらも、配下に clone すれば同じように効く。
+
+### multi-root workspace と、`/workspaces` 直下に並べる方式は使わない
+
+- 追加ディレクトリの CLAUDE.md は、既定では読み込まれない。`CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD=1` を設定しても、`paths:` 付きの rules は読み込まれない。各リポジトリの CLAUDE.md が、単体で開いたときと同じようには効かない。
+- フォルダーを 1 つ開いたウィンドウにフォルダーを足すと、拡張機能ホストが再起動して Claude Code のセッションが切れる。ワークスペースを保存したときも同じである。
+- devcontainer.json で特定の `.code-workspace` を開かせる公式の方法はない（microsoft/vscode-remote-release#3665 が未解決）。
+
+### .NET SDK は 11.0 だけを入れ、global.json の側を上げる
+
+dotnet feature の `version` に `11.0` を指定する。`additionalVersions` で 10.x は足さない。
+
+global.json の `rollForward: disable` は完全一致を求める。`latestFeature` は、メジャーとマイナーが同じものしか選ばない。移行前の global.json のままだと、10.0.302、10.0.400、11.0.100-preview.7.26381.103 を完全一致で抱えることになる。そのため、global.json を持つリポジトリを `"version": "11.0.100"` と `"rollForward": "latestFeature"` に揃える。
+
+SDK のメジャーが上がると、同梱のアナライザーも変わる。そのため、各リポジトリでビルドを通してから、ブランチとプル リクエストで入れる。利用側への Codespaces の権限を contents、workflows、pull_requests の write にしているのは、この作業のためである。
+
+### dotnet-harness-test は利用側の 1 つとして扱う
+
+dotnet-harness-test は、直下に Directory.Build.props や NuGet.config を置いてよい。このリポジトリの直下には、MSBuild と NuGet の設定ファイルを置かない。
+
+### 道具のリポジトリは凍結しない
+
+aetos382/mega-repo では、道具のリポジトリ（dotfiles、devcontainer-features、agent-plugins、renovate-presets、actions）を 2026-12-21 に凍結している。壊れたときと依存関係の更新を除いて触らず、改善も提案しない、というルールである。このリポジトリでは、そのルールを引き継がない。本題に必要な改善はする。ただし、道具の改善だけを続けることはしない（CLAUDE.md の「道具のリポジトリの扱い」）。
+
+### msbuild-sdks は空のまま clone する
+
+msbuild-sdks にはまだコミットがない。一覧には入れて clone し、空のリポジトリの clone で出る警告はエラーにしない。
+
+## 調査で分かった事実
+
+### 配下に clone しても、親ディレクトリの設定は C# のビルドに混ざらない
+
+global.json を持つ 7 リポジトリはどれも、`.editorconfig` が `root = true` である。Directory.Build.props、Directory.Build.targets、Directory.Packages.props を自分の直下に持ち、親を import していない。`NuGet.config` では `<clear />` している。このリポジトリの直下に NuGet.config や Directory.Build.rsp を置かなければ、混ざらない。
+
+### Claude Code が配下のリポジトリから読み込むもの
+
+作業ディレクトリ配下の CLAUDE.md と `.claude/rules/` は、そのディレクトリのファイルを Read、Write、Edit したときに読み込まれる。配下のリポジトリの `.claude/settings.json` と agents は読み込まれない（[公式ドキュメント](https://code.claude.com/docs/en/memory)）。
+
+### VS Code のソース管理ビュー
+
+VS Code が Git リポジトリを探すのは、既定では深さ 1 までである。既定で除外されるのは `node_modules` だけなので、gitignore していても各リポジトリが表示される。`repos/<名前>` は深さ 2 なので、`.vscode/settings.json` で `git.repositoryScanMaxDepth` を 2 にしている。
+
+### Codespaces のトークンが届く範囲
+
+Codespaces の `GITHUB_TOKEN` が届くのは、既定ではそのリポジトリだけである。`customizations.codespaces.repositories` に書くと、作成時に承認を求められたうえで、他のリポジトリにも届く。public のリポジトリは、読むだけなら権限がなくても clone できる。prebuild 中のトークンで他のリポジトリを clone できるかは確かめていないので、clone は post-create で行っている。
+
+### 各リポジトリの Git hook
+
+`.gitconfig` で Config-based hooks を定義しているリポジトリは、次のとおりである（2026-12-21 時点）。
+
+- block-commit-to-main：Logora、actions、agent-plugins、devcontainer-features、dotfiles、renovate-presets
+- verify-actions-lock：actions、agent-plugins、devcontainer-features、dotfiles、renovate-presets（gh-actions-lock v0.5.1 が要る）
+- lint-staged：BlueBlaze（`npx lint-staged` なので、npm の依存パッケージが要る）
+
+PSAsync2 と BlueBlaze には、`merge "ours"` の定義もある。EventSourceToolkit、LearnAsync、RoslynTesting、roslyn-skills、dotnet-harness-test、msbuild-sdks には `.gitconfig` がない。
