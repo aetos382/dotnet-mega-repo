@@ -25,6 +25,8 @@
 - C# のビルドの約束事：msbuild-sdks の文書を正本にし、agent-plugins のプラグインで配る。Copilot にも効かせたいもの（Logora の AGENTS.md など）は、写す方式にする。
 - そのリポジトリ固有のこと：各リポジトリの CLAUDE.md。
 
+2026-12-22 に、MSBuild と NuGet の設定ファイル、.editorconfig、.globalconfig、.gitattributes、.gitignore、CI、エージェント向けの文書を見比べた。結果と共通化の候補は [survey.md](survey.md) にある。次は、候補のうちどれを、どの形で（msbuild-sdks の SDK、テンプレート、actions、agent-plugins）実装するかを決める。
+
 情報収集が終わったら、大文字のリポジトリを `repositories.txt` と `customizations.codespaces.repositories` から外す。
 
 ### 準備で済ませたこと
