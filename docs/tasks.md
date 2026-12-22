@@ -8,7 +8,7 @@
 
 各リポジトリの CLAUDE.md の記述も、絶対視せずに見比べる。複数のリポジトリで共有できる記述は、次のように分けて置く（2026-12-22 時点）。C# のビルドの約束事のうち、リポジトリを跨いで共通のものを dotfiles に入れてよいことは、ユーザーが決めた。将来、ほかのエージェントにも対応させるためである。細かい分け方は、実装の中で決める。
 
-- ユーザー個人の作業の好みと、SDK のバージョンに関わらない C# の約束事：dotfiles のユーザー スコープ。C# の約束事は、C# 以外のリポジトリでコンテキストを使わないよう、`paths` 付きの rules にする案がある。BlueBlaze の `.claude/rules/dotnet.md`（プロジェクトやパッケージ参照の操作は `dotnet` コマンドで行う）や、Logora の AGENTS.md の一部（警告を放置しない、抑制には理由を書く）が当たる。すでに dotfiles の `CLAUDE.common.md` には、「dotnet test」と「MSTest」の節がある。
+- ユーザー個人の作業の好みと、SDK のバージョンに関わらない C# の約束事：dotfiles のユーザー スコープ。C# の約束事は、C# 以外のリポジトリでコンテキストを使わないよう、`paths` 付きの rules にする案がある。ただし、`paths` 付きの rules は、新しいファイルを Write で作るときは書いた後に読み込まれる。そのため、ファイルを作るときに効いていてほしい約束事（プロジェクトやパッケージ参照の追加は `dotnet` コマンドで行う、など）は、`paths` を付けずに `CLAUDE.common.md` に書くか、.NET 固有のプラグインのフックに持たせる案がある。どちらにするかは、ユーザー スコープの `rules/hooks.md` に沿って決める。BlueBlaze の `.claude/rules/dotnet.md`（プロジェクトやパッケージ参照の操作は `dotnet` コマンドで行う）や、Logora の AGENTS.md の一部（警告を放置しない、抑制には理由を書く）が当たる。すでに dotfiles の `CLAUDE.common.md` には、「dotnet test」と「MSTest」の節がある。
 - SDK との取り決め（`CustomAfterMicrosoftCommonTargets` は追記する、など）：SDK の文書に書き、.NET 固有のプラグインから参照する。SDK のバージョンごとに変わりうるのに、ユーザー スコープにはバージョンがないためである。
 - GitHub 上で動くエージェント（Copilot のクラウドのエージェントやコード レビュー）にも効かせたいもの：リポジトリに置く。それらは dotfiles を読まないためである。Logora の `.github/copilot-instructions.md` などが当たる。
 - そのリポジトリ固有のこと：各リポジトリの CLAUDE.md。
