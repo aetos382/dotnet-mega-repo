@@ -2,20 +2,7 @@
 
 片付いた作業は、この文書から消す。決まったことで長く残すものは、[decisions.md](decisions.md) か CLAUDE.md に移す。
 
-## 1. Codespace を作り直しての確認
-
-2026-12-22 に、作り直した Codespace で次のことを確かめた。
-
-- `dotnet --list-sdks` が 11.0.101 だけを返す。
-- 全リポジトリが `repos/` の下に clone されている。
-- hook を定義しているリポジトリで、`include.path` が設定され、hook が登録されている。
-- gh-actions-lock v0.5.1 が入っている。
-- `.claude/settings.json` のプラグインが project スコープで入っている（`install-plugins.ps1` の動作）。
-- 配下のリポジトリのファイルを Read すると、そのリポジトリの CLAUDE.md が読み込まれる。
-
-まだ確かめていないのは、ソース管理ビューに全リポジトリが並ぶことだけである。これは、ユーザーが目で確かめる。
-
-## 2. 情報収集（CLAUDE.md の「目的」の 1）
+## 1. 情報収集（CLAUDE.md の「目的」の 1）
 
 大文字のリポジトリの Directory.Build.props、.editorconfig、.globalconfig、Directory.Packages.props などを見比べ、共通化や再利用ができそうなものを見定める。見定めたものは、小文字のリポジトリ（csproj の設定などは msbuild-sdks の MSBuild SDK）に実装する。
 
