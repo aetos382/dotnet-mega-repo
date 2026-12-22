@@ -106,3 +106,11 @@ Codespaces の `GITHUB_TOKEN` が届くのは、既定ではそのリポジト�
 - lint-staged：BlueBlaze（`npx lint-staged` なので、npm の依存パッケージが要る）
 
 PSAsync2 と BlueBlaze には、`merge "ours"` の定義もある。EventSourceToolkit、LearnAsync、RoslynTesting、roslyn-skills、dotnet-harness-test、msbuild-sdks には `.gitconfig` がない。
+
+### 自前の MSBuild SDK を Directory.Build.props と Directory.Build.targets から読み込むとき
+
+2026-12-22 に、ローカルのフィードに置いた試験用の SDK で確かめた（.NET SDK 11.0.101）。
+
+- Directory.Build.props に `<Sdk Name="..." />` と書くと、Sdk.props だけでなく Sdk.targets も、Directory.Build.props の中で読み込まれる。Sdk.targets からは、csproj の本体で設定する `TargetFramework` などのプロパティが見えない。
+- Directory.Build.props に `<Import Project="Sdk.props" Sdk="..." />`、Directory.Build.targets に `<Import Project="Sdk.targets" Sdk="..." />` と分けて書くと、Sdk.targets から csproj のプロパティが見える。バージョンは、どちらの書き方でも global.json の `msbuild-sdks` から決まる。
+- SDK の Sdk.props で設定した `UseArtifactsOutput` と `ArtifactsPath` は、Directory.Build.props に直接書いたときと同じように効く。SDK の中の `$(MSBuildThisFileDirectory)` はパッケージの中を指すので、リポジトリの直下は `$(DirectoryBuildPropsPath)` から求める。
