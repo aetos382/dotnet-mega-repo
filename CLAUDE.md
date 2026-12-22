@@ -93,4 +93,15 @@ devcontainer には .NET SDK 11.0 だけを入れる。global.json で 10.x や 
 
 `aetos382/dotfiles` は Codespaces の個人用 dotfiles にも指定しているため、Codespace からは push も API での書き込み（`gh pr merge` など）もできない（[community discussion #209613](https://github.com/orgs/community/discussions/209613)）。`customizations.codespaces.repositories` に write の権限を書いてあっても、実際には書き込めない。設定の誤りではないので、`devcontainer.json` や credential helper を調べ直さない。`gh auth login` で credential helper を差し替える方法も、GitHub MCP サーバーなど別の経路で書き込む方法も使わない。
 
-`dotfiles` へのプル リクエストは、この Codespace ではなく、別の Codespace で作る。`dotfiles` の変更が要るときは、この Codespace ではトピック ブランチにコミットするところまでにして、別の Codespace で作業するよう私に頼む。
+`dotfiles` へのプル リクエストは、この Codespace ではなく、`dotfiles` から作った別の Codespace で作る。コミットは、パッチにして claude artifacts で渡す。aetos382/mega-repo の `send-transfer` のように、リポジトリの一時ブランチを中継にはしない。このリポジトリは sha256 で、sha1 の `dotfiles` のコミットを置けないためである。中継のためだけに mega-repo を使うこともしない。
+
+1. `repos/dotfiles` でトピック ブランチにコミットする。
+2. `git -C repos/dotfiles format-patch --stdout origin/main..HEAD` でパッチを作業用ディレクトリに書き出す。
+3. パッチを `changes.patch` として、新しい artifact に置く。`index.html` には、ブランチ名と、渡すコミットの一覧を書く。artifact は私だけが見られる状態のままにする。
+4. 別の Codespace の Claude に頼む文を、私に示す。artifact の slug、ブランチ名、次の手順を含める。
+   - `read_file` に `paths: ["changes.patch"]` を渡して、パッチをファイルとして取り出す。
+   - `origin/main` から同じ名前のブランチを作り、`git am` で当てる。
+   - push して、プル リクエストを作る。
+5. 受け取りが済んだと知らされたら、artifact を消してよいかを私に確かめてから消す。
+
+パッチを当てると新しいコミットになるので、ハッシュは変わり、署名は受け取る側でし直される。作成者、日時、メッセージは残る（2026-12-22 に、タブ、行末の空白、日本語を含むパッチで往復を確かめた）。
