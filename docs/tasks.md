@@ -38,7 +38,7 @@ Logora 以外の 6 リポジトリでは `chore/sdk-11` ブランチで global.j
 - ビルドは 7 リポジトリとも通った。SDK に連動する `Microsoft.NET.ILLink.Tasks` のバージョンが上がるので、`packages.lock.json` も変わる。CI はロックファイルを固定して復元するので、ロックファイルも一緒にコミットする。
 - テスト プロジェクトの多くが net10.0 を対象にしており、.NET 11 のランタイムしかない devcontainer では起動しない。`DOTNET_ROLL_FORWARD=Major` で .NET 11 のランタイムで動かすと、EventSourceToolkit の `Test1.TestMethod1`（GeneratedEventListener.Tests）の 1 件を除いて通った。この 1 件が .NET 11 のランタイムのせいなのかは、.NET 10 のランタイムで流さないと切り分けられない。
 - Logora にはまだテスト プロジェクトがない。`dotnet test` は直接呼ばず、`eng/test.sh` を使う。
-- BlueBlaze のビルドには、submodule（`submodules/atproto`）と LexiconGenerator の CLI が要る。`.devcontainer/post-create.sh` は submodule を取得しない。CI と同じく、CLI を `dotnet publish` してから `-p:BlueBlazeGeneratorCliExe=<パス>` で渡す。テストは、.NET Framework のテスト プロジェクトを含むので、`--framework net10.0` で流す。
+- BlueBlaze のビルドには、submodule（`submodules/atproto`）と LexiconGenerator の CLI が要る。submodule は `.devcontainer/post-create.sh` が取得する。CLI は、CI と同じく、CLI を `dotnet publish` してから `-p:BlueBlazeGeneratorCliExe=<パス>` で渡す。テストは、.NET Framework のテスト プロジェクトを含むので、`--framework net10.0` で流す。
 
 ## 3. 共通部分の洗い出し（本題）
 

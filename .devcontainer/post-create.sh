@@ -69,6 +69,34 @@ enable_hooks() {
   done
 }
 
+# 取得済みのリポジトリで、まだ初期化していない submodule だけを取得する。
+# 初期化済みの submodule は、記録されたコミットに戻すと作業中の変更を失いかねないので触らない。
+init_submodules() {
+  local repository="$1"
+
+  if [ ! -f "$repository/.gitmodules" ]; then
+    return 0
+  fi
+
+  local status
+  if ! status="$(git -C "$repository" submodule status)"; then
+    echo "post-create: failed to read the submodules of '$repository'." >&2
+    return 1
+  fi
+
+  # 初期化していない submodule は、git submodule status で先頭が '-' になる。
+  local uninitialized=()
+  mapfile -t uninitialized < <(sed -n 's/^-[0-9a-f]* \([^ ]*\).*$/\1/p' <<<"$status")
+  if [ "${#uninitialized[@]}" -eq 0 ]; then
+    return 0
+  fi
+
+  if ! git -C "$repository" submodule update --init --recursive -- "${uninitialized[@]}"; then
+    echo "post-create: failed to initialize the submodules of '$repository'." >&2
+    return 1
+  fi
+}
+
 # clone したリポジトリを、このリポジトリの変更として拾わないため。
 if ! git check-ignore --quiet --no-index -- 'repos/'; then
   echo "post-create: 'repos/' is not ignored. Add '/repos/' to .gitignore." >&2
@@ -83,13 +111,17 @@ for repository in "${repositories[@]}"; do
   if [ ! -e "$repository" ]; then
     # 取得済みのものは clone し直さない。作業中のブランチや変更を残すため。
     # 空のリポジトリ（msbuild-sdks など）は警告が出るが、clone 自体は成功する。
-    if ! git clone "https://github.com/${owner}/${repository}.git" "$repository"; then
+    # submodule も取得する。BlueBlaze は submodule（submodules/atproto）がないとビルドできない。
+    if ! git clone --recurse-submodules "https://github.com/${owner}/${repository}.git" "$repository"; then
       echo "post-create: failed to clone '${owner}/${repository}'." >&2
       failures+=("$repository")
       continue
     fi
   elif ! git -C "$repository" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
     echo "post-create: '$repository' exists but is not a Git repository." >&2
+    failures+=("$repository")
+    continue
+  elif ! init_submodules "$repository"; then
     failures+=("$repository")
     continue
   fi
