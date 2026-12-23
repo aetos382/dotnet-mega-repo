@@ -37,7 +37,7 @@ BlueBlaze の Renovate のプル リクエスト #400（「Update .NET SDK versi
 1 で決めたものを、依存される側から順に実装する。
 
 1. msbuild-sdks の MSBuild SDK。`Aetos.Build.Sdk` を nuget.org で公開している（最新は、2026-12-23 に公開した 0.1.2）。直すところが見つかったら、新しいバージョンを出す。
-2. agent-plugins の .NET 固有のプラグイン。パッケージで配れないファイルを配る skill を持つ。`dotnet-repo` として、agent-plugins の `plugins/dotnet-repo/` に実装した（2026-12-23、aetos382/agent-plugins#87）。RoslynTesting、BlueBlaze の順に試し、見つかった問題は skill の側で直す。そのあと、残りの大文字のリポジトリに 1 つずつ適用する。Logora は SDK の導入の後にする。
+2. agent-plugins の .NET 固有のプラグイン。パッケージで配れないファイルを配る skill を持つ。`dotnet-repo` として、agent-plugins の `plugins/dotnet-repo/` に実装した（2026-12-23、aetos382/agent-plugins#87）。RoslynTesting と BlueBlaze には適用が済んだ。EventSourceToolkit、LearnAsync、PSAsync2 は、2026-12-24 にプル リクエストを作った（aetos382/EventSourceToolkit#3、aetos382/LearnAsync#3、aetos382/PSAsync2#5）。Logora は SDK の導入の後にする。Renovate の GitHub App は、CI の無いリポジトリでは、CI ができてから入れる。
 3. aetos382/actions の .NET の CI の composite action。
 
 SDK は、2 と 3 を待たずに、大文字のリポジトリに導入する。導入するときは、`MSTest.Sdk` も 4.5.3 に揃え、SBOM を外す。
