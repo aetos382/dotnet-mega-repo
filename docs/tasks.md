@@ -42,7 +42,7 @@ BlueBlaze の Renovate のプル リクエスト #400（「Update .NET SDK versi
 
 SDK は、2 と 3 を待たずに、大文字のリポジトリに導入する。導入するときは、`MSTest.Sdk` も 4.5.3 に揃え、SBOM を外す。
 
-2026-12-23 に、RoslynTesting、PSAsync2、EventSourceToolkit、LearnAsync に 0.1.2 を導入した。BlueBlaze に導入するプル リクエスト（aetos382/BlueBlaze#542）も作った。マージはユーザーが行う。
+2026-12-23 に、RoslynTesting、PSAsync2、EventSourceToolkit、LearnAsync、BlueBlaze に 0.1.2 を導入した。プロジェクトのある大文字のリポジトリには、すべて導入が済んでいる。
 
 WPF、Windows Forms、WinUI 3、MAUI のアプリで SDK を使えるかの検証は、aetos382/msbuild-sdks#9 で扱う。着手の時期は決めていない。
 
