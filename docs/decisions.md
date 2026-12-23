@@ -178,6 +178,15 @@ nuget.org に公開したパッケージは消せないので、直接 push せ�
 - `Aetos.Build.Sdk` は、`IsAotCompatible` を既定で `true` にしない（2026-12-23 に決定）。`true` にすると、対応を確かめていなくても、アセンブリにトリミングできるという印が付くためである。対応するプロジェクトが自分で設定する。PSAsync2 に導入して、リフレクションを使うコードの IL2070 で気づいた。0.1.1 までは既定で `true` になる。
 - EventSourceToolkit と BlueBlaze では、`IsAotCompatible` を明示的に `true` にする（2026-12-23 に決定）。netstandard2.0 のプロジェクトには付けられないので、Directory.Build.targets で、net8.0 以降のプロジェクトだけを対象にする。
 
+### Roslyn の更新は automerge せず、Renovate の設定は共有 preset に揃える
+
+2026-12-23 に決定した。きっかけは、aetos382/BlueBlaze#540 で `Microsoft.CodeAnalysis.CSharp` が 5.13.0 に上がり、`main` のビルドが壊れたことである。
+
+- Roslyn のパッケージは、それを含む .NET SDK より先に公開される。コンパイラーより新しい Roslyn を参照するアナライザーやソース ジェネレーターは読み込まれない（CS9057）。このため、renovate-presets の `presets/dotnet` で、Roslyn を別のプル リクエストに分け、automerge しない。マージしてよいのは、CI が成功していて、Roslyn の版が .NET SDK の `CompilerApiVersion`（11.0.101 では 5.12）以下のときである。
+- `allowedVersions` で上限を書く方法は採らない。.NET SDK を上げるときに、上限を外し忘れるおそれがあるためである。ビルドで検査する案は、aetos382/msbuild-sdks#10 に記録した。
+- `presets/default` で `platformAutomerge` を `false` にする。GitHub の自動マージ機能は必須のステータス チェックしか待たないので、必須のチェックがないリポジトリでは、CI の結果を待たずにマージされる。#540 は、CI の開始から 6 秒後にマージされていた。
+- BlueBlaze の `renovate.json` は、共有 preset（default、devcontainer、dotnet）を使う形に切り替えた。ほかの大文字のリポジトリには、まだ `renovate.json` がない。
+
 ## 調査で分かった事実
 
 ### 配下に clone しても、親ディレクトリの設定は C# のビルドに混ざらない
