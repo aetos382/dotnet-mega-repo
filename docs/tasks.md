@@ -42,14 +42,7 @@ BlueBlaze の Renovate のプル リクエスト #400（「Update .NET SDK versi
 
 SDK は、2 と 3 を待たずに、大文字のリポジトリに導入する。導入するときは、`MSTest.Sdk` も 4.5.3 に揃え、SBOM を外す。
 
-2026-12-23 に、0.1.2 を適用するプル リクエストを 4 つ作った。マージはユーザーが行う。
-
-- aetos382/RoslynTesting#3（0.1.1 からの更新）
-- aetos382/PSAsync2#4（0.1.1 からの更新）
-- aetos382/EventSourceToolkit#2（導入）
-- aetos382/LearnAsync#2（導入）
-
-残りは BlueBlaze である。最も大きく、CI も Renovate も動いているので、上の 4 つがマージされ、SDK が落ち着いてから導入する。
+2026-12-23 に、RoslynTesting、PSAsync2、EventSourceToolkit、LearnAsync に 0.1.2 を導入した。残りは BlueBlaze である。最も大きく、CI も Renovate も動いているので、SDK が落ち着いてから導入する。
 
 Logora にはプロジェクトがまだないので、いつ導入してもよい。
 
