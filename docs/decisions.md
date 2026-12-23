@@ -83,6 +83,17 @@ aetos382/agent-plugins#19 を not planned で閉じたときのコメント（20
 - skill が配るのは .editorconfig などのテキストなので、agent-plugins に .NET のビルドは要らない。
 - msbuild-sdks に置く利点は、SDK と skill の取り決めを変えるときに 1 つのプル リクエストに収まることだった。SDK と skill は別々にバージョンを付け、skill は前提にする SDK のバージョンの範囲を持つので（「SDK と skill は別々にバージョンを付ける」）、SDK を先に出して、あとから skill を出せば足りる。
 
+### .NET 固有のプラグインは dotnet-repo とし、skill は setup の 1 つにする
+
+プラグインの名前は `dotnet-repo`、skill の名前は `setup` とする（2026-12-23 に決定）。`sync` は、リポジトリどうしのコードの同期に見えるので避けた。
+
+- 配るのは、.editorconfig、.gitattributes、.gitignore、NuGet.config、global.json、renovate.json、LICENSE と、最小の形の Directory.Build.props と Directory.Packages.props である。dev container があるリポジトリには、features を更新する .github/dependabot.yml も配る。
+- renovate.json は最初から配る。Renovate の GitHub App を入れるかどうかは、リポジトリごとに決める。
+- ロックファイルのマージは、.gitattributes の `merge=ours` をやめて `-merge` にする。`merge=ours` は、`.gitconfig` にマージ ドライバーの定義が無いと効かず、定義があると、両側で変わったときに片側の内容が黙って残る。`-merge` は定義が要らず、両側で変わると必ず競合になるので、ロックファイルを作り直す。
+- .editorconfig のロックファイルのセクションは `[**/*[.-]lock.json]` と書く。これまでの `[**/*{.-}lock.json]` は、コンマの無い波括弧が文字どおりに扱われるため、どのロックファイルにも一致していなかった。
+- 既存のプロジェクトか Directory.Build.props があるのに SDK が入っていないリポジトリでは、skill は止まり、SDK の導入を先に済ませるよう伝える。重複したプロパティを消す判断は、リポジトリごとに要るためである。
+- `main` へのコミットを止めるフックは、.NET に固有ではないので配らない。
+
 ### roslyn-skills を agent-plugins に統合し、補助ツールを file-based app に戻す
 
 roslyn-skills のプラグインを agent-plugins に移し、roslyn-skills はアーカイブする（2026-12-22 に決定）。agent-plugins は、多数のプラグインを置く前提で名付けたリポジトリで、devcontainer-feature-development を作った時点で、roslyn-skills を統合するつもりだった。roslyn-skills という名前は、配るのがスキルだけでなくプラグインなので、もう合っていない。

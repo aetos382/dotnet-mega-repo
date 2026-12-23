@@ -37,7 +37,7 @@ BlueBlaze の Renovate のプル リクエスト #400（「Update .NET SDK versi
 1 で決めたものを、依存される側から順に実装する。
 
 1. msbuild-sdks の MSBuild SDK。`Aetos.Build.Sdk` を nuget.org で公開している（最新は、2026-12-23 に公開した 0.1.2）。直すところが見つかったら、新しいバージョンを出す。
-2. agent-plugins の .NET 固有のプラグイン。パッケージで配れないファイルを配る skill を持つ。
+2. agent-plugins の .NET 固有のプラグイン。パッケージで配れないファイルを配る skill を持つ。`dotnet-repo` として、agent-plugins の `feat/dotnet-repo` ブランチに実装した（2026-12-23。プル リクエストはまだ）。マージしたら、RoslynTesting、BlueBlaze の順に試し、見つかった問題は skill の側で直す。そのあと、残りの大文字のリポジトリに 1 つずつ適用する。Logora は SDK の導入の後にする。
 3. aetos382/actions の .NET の CI の composite action。
 
 SDK は、2 と 3 を待たずに、大文字のリポジトリに導入する。導入するときは、`MSTest.Sdk` も 4.5.3 に揃え、SBOM を外す。
@@ -52,7 +52,6 @@ Logora にはプロジェクトがまだないので、いつ導入してもよ�
 
 - SDK は .NET SDK 10 でも動くようにする。devcontainer には .NET SDK 11 しか入っていないので、10 で確かめるときは、作業用ディレクトリに入れる。`curl -fsSL https://dot.net/v1/dotnet-install.sh -o <取得用のディレクトリ>/dotnet-install.sh` で取得し、`bash <取得用のディレクトリ>/dotnet-install.sh --channel 10.0 --install-dir <入れ先> --no-path` で入れる。使うときは、`DOTNET_ROOT` を入れ先にし、`PATH` の先頭に入れ先を足す。2026-12-22 には 10.0.405 が入った。
 - 試験用の SDK を同じ ID とバージョンで作り直すと、NuGet のキャッシュに残った前の中身が使われる（[decisions.md](decisions.md) の「調査で分かった事実」）。
-- agent-plugins の `.claude/rules/dev-container-feature-development.md` は、`.gitattributes` や LICENSE などの汎用の層を、閉じた aetos382/agent-plugins#19 のプラグインが「受け持つ予定」と書いている。.NET 固有のプラグインを作るときに、この記述の扱いを決める。
 
 ## 3. roslyn-skills の agent-plugins への統合
 
