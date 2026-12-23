@@ -140,6 +140,15 @@ msbuild-sdks の SDK と、.NET 固有のプラグインの skill は、別々�
 - `--report-gh` は拡張のパッケージを参照しないと使えない。MSTest.Sdk 4.5.3 の `Default` プロファイルは、Microsoft Learn の記述と違って参照しない。そのため、Aetos.Build.Sdk で `EnableMicrosoftTestingExtensionsGitHubActionsReport` を `true` にする。
 - binlog は、ビルドやテストの成否に関わらず、常に保存する。
 
+### テストがまだ無いテスト プロジェクトには、ダミーのテストを置く
+
+本来テストを書くべきプロジェクトに、たまたまテストがまだ無いために CI が失敗するときや、エラーの注釈が出るときは、必ず成功するダミーのテストを 1 件置く（2026-12-24 に決定）。
+
+- CI を通すためだけに、プロパティなどで回避しない。たとえば、`IsTestApplication` を `false` にしてテストの実行から外すことはしない。
+- ダミーのテストには、本来のテストを書いたら消すことをコメントに書く。
+
+EventSourceToolkit の `GeneratedEventSource.Tests` が最初の例である（aetos382/EventSourceToolkit#5）。
+
 ### MSBuild の SDK は、Directory.Build.props の `<Sdk Name="..." />` の 1 行で読み込ませる
 
 MSBuild の設定を SDK で配るとき、利用側は Directory.Build.props に `<Sdk Name="..." />` を 1 行書くだけにする（2026-12-22 に決定）。csproj の `Sdk` 属性は変えない。`Microsoft.NET.Sdk`、`MSTest.Sdk`、`Microsoft.Build.NoTargets` のどのプロジェクトにも効かせるためである。
