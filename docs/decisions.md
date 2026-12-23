@@ -135,7 +135,10 @@ msbuild-sdks の SDK と、.NET 固有のプラグインの skill は、別々�
 
 - CI を持つ BlueBlaze、Logora、PSAsync2 は、ビルドとテストを流すところは同じで、カバレッジの集計、テスト結果の表示、binlog の保存のやり方がばらばらである（[survey.md](survey.md) の「CI」）。意図した違いではなく、別々に書いた結果に見える。
 - 再利用可能ワークフローではなく、ステップ単位の composite action にする。BlueBlaze の submodule と LexiconGenerator の CLI のビルド、PSAsync2 のパッケージの保存のように、リポジトリ固有の準備が CI の中に入り込むので、呼ぶ側が前後に自分のステップを置けるほうが合う。Dev Container Features の CI は再利用可能ワークフローだが、あれはプラグインが CI ワークフローを丸ごと持ち、リポジトリ固有のジョブを別のワークフローに置く前提である。
-- action の切り分けと、カバレッジの集計に使う道具は、実装のときに決める。
+- action は `dotnet-test` の 1 つにする（2026-12-24 に決定）。ビルド、テスト、結果の表示、binlog の保存を受け持ち、checkout と setup-dotnet は呼ぶ側に置く。
+- テスト結果とカバレッジは、Microsoft.Testing.Platform の拡張の `--report-gh` で、注釈とジョブ サマリーに表示する。BlueBlaze がプル リクエストに付けているテスト結果のコメントは無くし、ReportGenerator などの集計の道具も使わない。
+- `--report-gh` は拡張のパッケージを参照しないと使えない。MSTest.Sdk 4.5.3 の `Default` プロファイルは、Microsoft Learn の記述と違って参照しない。そのため、Aetos.Build.Sdk で `EnableMicrosoftTestingExtensionsGitHubActionsReport` を `true` にする。
+- binlog は、ビルドやテストの成否に関わらず、常に保存する。
 
 ### MSBuild の SDK は、Directory.Build.props の `<Sdk Name="..." />` の 1 行で読み込ませる
 
