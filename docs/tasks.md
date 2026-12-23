@@ -39,8 +39,8 @@ BlueBlaze の Renovate のプル リクエスト #400（「Update .NET SDK versi
 1. msbuild-sdks の MSBuild SDK。`Aetos.Build.Sdk` を nuget.org で公開している（最新は、2026-12-24 に公開した 0.1.3）。直すところが見つかったら、新しいバージョンを出す。
 2. agent-plugins の .NET 固有のプラグイン。パッケージで配れないファイルを配る skill を持つ。`dotnet-repo` として、agent-plugins の `plugins/dotnet-repo/` に実装した（2026-12-23、aetos382/agent-plugins#87）。2026-12-24 までに、RoslynTesting、BlueBlaze、EventSourceToolkit、LearnAsync、PSAsync2 への適用が済んだ。Logora は SDK の導入の後にする。Renovate の GitHub App は、CI の無いリポジトリでは、CI ができてから入れる。
 3. aetos382/actions の .NET の CI の composite action。`dotnet-test` として、v1.3.0 で公開した（2026-12-24）。PSAsync2 と BlueBlaze の CI を置き換え、CI の無かった EventSourceToolkit、LearnAsync、RoslynTesting に CI を足した。どれも SDK は 0.1.3 に上げた。残りは、次のとおりである。
-   1. EventSourceToolkit、LearnAsync、RoslynTesting で、Renovate が動き始めたことを確かめる。GitHub App は 2026-12-24 にユーザーが入れた。入れた直後には、プル リクエストも Dependency Dashboard の issue もまだ無かった。
-   2. PSAsync2、EventSourceToolkit、LearnAsync、RoslynTesting の CI に、ロックファイルを検査する `verify-actions-lock`（aetos382/actions の v1.4.0、2026-12-24 に公開）のジョブを足す。各リポジトリの手元のブランチ `ci/verify-actions-lock` にコミットした。push とプル リクエストはまだである。PSAsync2 のロックファイルでの固定への切り替えは済んだ（aetos382/PSAsync2#7）。
+   1. EventSourceToolkit、LearnAsync、RoslynTesting で、Renovate が動き始めた（2026-12-24 に確認）。Roslyn を 5.13.0 に上げるプル リクエスト（aetos382/EventSourceToolkit#8、aetos382/RoslynTesting#9）は、Roslyn 5.13 以上を含む .NET SDK に上げるまでマージしない（[decisions.md](decisions.md) の「Roslyn の更新は automerge せず、Renovate の設定は共有 preset に揃える」）。
+   2. PSAsync2、EventSourceToolkit、LearnAsync、RoslynTesting の CI に、ロックファイルを検査する `verify-actions-lock`（aetos382/actions の v1.4.0、2026-12-24 に公開）のジョブを足す。プル リクエストを作り、CI は成功した。マージを待っている（aetos382/PSAsync2#8、aetos382/EventSourceToolkit#6、aetos382/LearnAsync#5、aetos382/RoslynTesting#7）。PSAsync2 のロックファイルでの固定への切り替えは済んだ（aetos382/PSAsync2#7）。
    3. BlueBlaze の `test.yml` 以外のワークフローを、コミット ハッシュでの固定から `gh actions-lock` に切り替え、同じ検査のジョブを足す。BlueBlaze はハッシュでの固定を必須にする設定があり、composite action の中のタグでの指定も拒まれるので、`test.yml` だけ先に切り替えた。
 
 SDK は、2 と 3 を待たずに、大文字のリポジトリに導入する。導入するときは、`MSTest.Sdk` も 4.5.3 に揃え、SBOM を外す。
