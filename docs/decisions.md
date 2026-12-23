@@ -176,6 +176,7 @@ nuget.org に公開したパッケージは消せないので、直接 push せ�
 
 - `Microsoft.Sbom.Targets` と `GenerateSBOM` は、SDK で配らず、各リポジトリからも外す（2026-12-23 に決定）。BlueBlaze と LearnAsync では、SDK を導入するときに外す。
 - `Aetos.Build.Sdk` は、`IsAotCompatible` を既定で `true` にしない（2026-12-23 に決定）。`true` にすると、対応を確かめていなくても、アセンブリにトリミングできるという印が付くためである。対応するプロジェクトが自分で設定する。PSAsync2 に導入して、リフレクションを使うコードの IL2070 で気づいた。0.1.1 までは既定で `true` になる。
+- EventSourceToolkit では、`IsAotCompatible` を明示的に `true` にする（2026-12-23 に決定）。netstandard2.0 のプロジェクトには付けられないので、Directory.Build.targets で、net8.0 以降のプロジェクトだけを対象にする。
 
 ## 調査で分かった事実
 
