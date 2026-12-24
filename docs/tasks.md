@@ -63,7 +63,7 @@ WPF、Windows Forms、WinUI 3、MAUI のアプリで SDK を使えるかの検�
 [decisions.md](decisions.md) の「roslyn-skills を agent-plugins に統合し、補助ツールを file-based app に戻す」の作業。最優先ではないので、1 の情報収集と、2 のハーネスの実装を先に進める（2026-12-22 にユーザーが決定）。着手するときは、次の順に進める。
 
 1. roslyn-skills の中で、補助ツールを file-based app に戻し、テストと evals が通ることを確かめる。roslyn-skills の `feature/file-based-tool` ブランチにコミットした（2026-12-24。roslyn-skills ではプル リクエストにせず、このブランチを agent-plugins に直接取り込んだ）。単体テストと、evals のうちエージェントを動かさない部分（`check`、`list`、`new-run`、`grade`）は通った。エージェントに実行させる evals はまだ動かしていない。
-2. roslyn-skills を agent-plugins に取り込む。agent-plugins の `feature/roslyn-analyzer` ブランチに、履歴ごと取り込んでコミットした（2026-12-24。push とプル リクエストはまだ）。配布するものは `plugins/roslyn-analyzer/`、テスト、evals、.NET のビルド設定は `dev/roslyn-analyzer/` に置いた。履歴を残すため、プル リクエストは squash や rebase ではなくマージ コミットで取り込む。残っていることは、次のとおりである。
+2. roslyn-skills を agent-plugins に取り込む。agent-plugins の `feature/roslyn-analyzer` ブランチに、履歴ごと取り込んでコミットした（2026-12-24。aetos382/agent-plugins#91）。配布するものは `plugins/roslyn-analyzer/`、テスト、evals、.NET のビルド設定は `dev/roslyn-analyzer/` に置いた。履歴を残すため、プル リクエストは squash や rebase ではなくマージ コミットで取り込む。残っていることは、次のとおりである。
    - レビューで見つかった、移植の前からある問題を直す。スキルの前置きの `cd "$S"` がビルドにも適用される、`add-resx-entries` が返すパスの説明が実際と違う、設定キー `resxBaseName` が使われていない、設定のキーと値の誤りを報告するという README の説明が実際と違う、設定の誤りの行番号がずれる、イギリス英語の綴りが混ざっている、の 6 つ。
    - agent-plugins の dev container に .NET SDK を入れる。
    - `dev/roslyn-analyzer/evals/` の README 2 つは英語のままである。日本語にするかを決める。
