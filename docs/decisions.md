@@ -210,6 +210,15 @@ nuget.org に公開したパッケージは消せないので、直接 push せ�
 - `presets/default` で `platformAutomerge` を `false` にする。GitHub の自動マージ機能は必須のステータス チェックしか待たないので、必須のチェックがないリポジトリでは、CI の結果を待たずにマージされる。#540 は、CI の開始から 6 秒後にマージされていた。
 - BlueBlaze の `renovate.json` は、共有 preset（default、devcontainer、dotnet）を使う形に切り替えた。ほかの大文字のリポジトリには、まだ `renovate.json` がない。
 
+### ロックファイルでの固定は、CI の検査ではなく Actions のポリシーで守る
+
+2026-12-24 に決定した。ワークフローを `.github/workflows/actions.lock` に載せることは、GitHub の Actions のポリシーの「Require lockfile」で守る。aetos382/actions の `verify-actions-lock` action と、同じ名前の pre-commit hook は使わず、消す。
+
+- ロックファイルに載っているワークフローは、ポリシーが無くても、`uses` がロックファイルと食い違えば実行時に失敗する。載っていないワークフローは、ポリシーが無ければ、固定されないまま動く（[Workflow dependency lockfiles](https://docs.github.com/en/actions/concepts/security/workflow-dependency-lockfiles)）。どちらもドキュメントの記述で、実際にずらして確かめてはいない。
+- `release.yml` のようにプル リクエストで動かないワークフローのずれは、実行するまで分からない。これは受け入れる。
+- ポリシーを Active にすると、ロックファイルに載っていないワークフローは止まる。BlueBlaze の `build-failure-analysis.lock.yml`（`gh aw` の生成物で、コミット ハッシュで固定している）は載せていないので、対象から外す。再利用可能ワークフローは、呼び出し先のリポジトリのロックファイルに載っている必要がある。
+- Evaluate は、ドキュメントでは GitHub Enterprise Cloud だけの機能とされている。個人のリポジトリの設定画面でも選べるが、働くかは確かめていない。
+
 ## 調査で分かった事実
 
 ### 配下に clone しても、親ディレクトリの設定は C# のビルドに混ざらない
@@ -238,13 +247,12 @@ C# Dev Kit は、`repos/` の下のプロジェクトを `/tmp` の一時的な�
 
 ### 各リポジトリの Git hook
 
-`.gitconfig` で Config-based hooks を定義しているリポジトリは、次のとおりである（2026-12-21 時点）。
+`.gitconfig` で Config-based hooks を定義しているリポジトリは、次のとおりである（2026-12-24 時点。`verify-actions-lock` は消すプル リクエストを作ったので、載せていない）。
 
-- block-commit-to-main：Logora、actions、agent-plugins、devcontainer-features、dotfiles、renovate-presets
-- verify-actions-lock：actions、agent-plugins、devcontainer-features、dotfiles、renovate-presets（gh-actions-lock v0.5.1 が要る）
+- block-commit-to-main：Logora、actions、agent-plugins、devcontainer-features、dotfiles、msbuild-sdks、renovate-presets
 - lint-staged：BlueBlaze（`npx lint-staged` なので、npm の依存パッケージが要る）
 
-PSAsync2 と BlueBlaze には、`merge "ours"` の定義もある。EventSourceToolkit、LearnAsync、RoslynTesting、roslyn-skills、msbuild-sdks には `.gitconfig` がない。
+PSAsync2 と BlueBlaze には、`merge "ours"` の定義もある。EventSourceToolkit、LearnAsync、RoslynTesting、roslyn-skills には `.gitconfig` がない。
 
 ### 自前の MSBuild SDK を Directory.Build.props と Directory.Build.targets から読み込むとき
 

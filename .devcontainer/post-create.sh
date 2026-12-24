@@ -143,7 +143,7 @@ for repository in "${repositories[@]}"; do
   fi
 done
 
-# gh-actions-lock: actions などの pre-commit hook（verify-actions-lock）が使う。
+# gh-actions-lock: 各リポジトリの actions.lock の更新に使う。
 # バージョンはこのリポジトリでは持たず、actions のものを使う。このリポジトリには Renovate を
 # 導入しておらず、ここに書いても更新されないため。actions を clone した後でないと読めないので、
 # updateContentCommand ではなくここで入れる。
@@ -162,8 +162,7 @@ if [ -f actions/.devcontainer/versions.sh ]; then
     gh extension install 'github/gh-actions-lock' --pin "$GH_ACTIONS_LOCK_VERSION"
   fi
 
-  # pre-commit hook がこの拡張機能を使うので、動かないことにコミットの時点ではなく作成の時点で
-  # 気付けるよう、起動できることも確かめる。
+  # 動かないことに、使う時点ではなく作成の時点で気付けるよう、起動できることも確かめる。
   if ! gh actions-lock --help >/dev/null 2>&1; then
     echo "post-create: gh actions-lock does not run after installing gh-actions-lock ${GH_ACTIONS_LOCK_VERSION}." >&2
     failures+=('gh-actions-lock')
