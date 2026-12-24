@@ -28,7 +28,7 @@ global.json の `rollForward: disable` は完全一致を求める。`latestFeat
 
 大文字のリポジトリでは、この Codespace でビルドやプロパティの評価をして、情報を集めるために上げる。global.json が 10.x のままだと、評価の時点で SDK の解決に失敗する。
 
-SDK のメジャーが上がると、同梱のアナライザーも変わる。そのため、各リポジトリでビルドを通してから、ブランチとプル リクエストで入れる。大文字のリポジトリへの Codespaces の権限を contents、workflows、pull_requests の write にしているのは、この作業のためである。
+SDK のメジャーが上がると、同梱のアナライザーも変わる。そのため、各リポジトリでビルドを通してから、ブランチとプル リクエストで入れる。大文字のリポジトリへの Codespaces の権限に contents、workflows、pull_requests の write を入れたのは、この作業のためである。
 
 ### テスト プロジェクトは net11.0 にし、配布するライブラリは net10.0 のサポートを残す
 
@@ -43,7 +43,7 @@ devcontainer にはランタイム 11 しかないので、net10.0 のテスト�
 
 - SDK の動作は msbuild-sdks のテストで確かめているので、dotnet-harness-test の小さなソリューションで試しても、新しく分かることが少ない。既定値の過不足や、増える警告の量は、実際のコードに入れないと分からない。
 - 導入は 1 つずつ行う。ハーネスの直しが見つかるたびに、導入済みのリポジトリをすべて直すことになるのを避けるためである。nuget.org での検証は、0.1.0 で約 30 分、0.1.1 で約 50 分かかった。
-- 大文字のリポジトリへの Codespaces の権限（contents、workflows、pull_requests の write）は、導入にも足りるので、変えない。
+- 大文字のリポジトリへの Codespaces の権限は、ハーネスのリポジトリと同じにする（2026-12-25 にユーザーが決定。それまでは contents、workflows、pull_requests の write だけだった）。
 - dotnet-harness-test は役目がなくなったので、2026-12-23 に、ユーザーがリポジトリごと削除した。
 
 このリポジトリの直下には、MSBuild と NuGet の設定ファイルを置かない。

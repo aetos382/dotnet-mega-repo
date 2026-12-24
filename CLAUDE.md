@@ -70,7 +70,7 @@ aetos382 の C# 関係のリポジトリを、1 つの Codespace でまとめて
 | `repos/PSAsync2` | 情報収集とハーネスの導入の対象。 | 利用側 |
 | `repos/RoslynTesting` | 情報収集とハーネスの導入の対象。 | 利用側 |
 
-Codespaces のトークンの権限は `.devcontainer/devcontainer.json` の `customizations.codespaces.repositories` に書いてある。ハーネスは contents、workflows、issues、pull_requests、actions が write。利用側（大文字のリポジトリ）は contents、workflows、pull_requests が write。大文字のリポジトリは、global.json を上げるときに、SDK のバージョンを直接書いたワークフローも直すためと、ハーネスを導入するため。
+Codespaces のトークンの権限は `.devcontainer/devcontainer.json` の `customizations.codespaces.repositories` に書いてある。どのリポジトリも同じで、contents、workflows、issues、pull_requests、actions が write、statuses と checks が read である。
 
 リポジトリを足すときは、`repositories.txt` と `customizations.codespaces.repositories` の両方に足す。権限の変更は、Codespace を作り直さないと効かない。
 
