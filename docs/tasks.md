@@ -44,7 +44,7 @@ BlueBlaze の Renovate のプル リクエスト #400（「Update .NET SDK versi
       - 検査のジョブ、pre-commit hook、`verify-actions-lock` action は、どのリポジトリからも消した（2026-12-24）。action の `v1.4.0` と `v1.5.0` のタグは残してある。ワークスペースの外の textlint-asciidoc と aetos.blog には、同じ pre-commit hook が残っている。
       - ポリシーを各リポジトリに確実に適用する仕組みは、後の課題である。safe-settings のようなものを自作することを想定している（ユーザーの案）。それまで、ポリシーは有効になっていない。
       - ポリシーは、ユーザーが手元から `POST /repos/{owner}/{repo}/actions/policies` で追加する。この Codespace のトークンには権限がなく、読み取りも 403 になる（2026-12-24 に確認）。`~ALL` が CodeQL の default setup、Dependabot、Copilot のレビューも止めるかはドキュメントに書かれていないので、agent-plugins だけで先に試す。BlueBlaze は `build-failure-analysis.lock.yml` を `exclude` に入れる。
-      - ロックファイルが無かった csharp-polyfills と roslyn-skills は `ci/actions-lockfile` に、Logora は `chore/aetos-build-sdk`（SDK の導入と `dotnet-repo:setup` の適用を含む）にコミットした。まだ push していない（2026-12-24）。この 3 つは、マージしてからポリシーを追加する。
+      - ロックファイルが無かった csharp-polyfills と roslyn-skills は aetos382/csharp-polyfills#1 と aetos382/roslyn-skills#14 で、Logora は aetos382/Logora#21（SDK の導入と `dotnet-repo:setup` の適用を含む）で足す。どれもマージ待ちである（2026-12-24）。この 3 つは、マージしてからポリシーを追加する。
    3. BlueBlaze で action を更新する Renovate のプル リクエストが出たら、`build-failure-analysis.lock.yml` まで書き換えていないかを確かめる。`gh actions-lock` を引数なしで実行すると、`gh aw` が生成したこのファイルの `uses` もタグに書き換わるためである。
 
 SDK は、2 と 3 を待たずに、大文字のリポジトリに導入する。導入するときは、`MSTest.Sdk` も 4.5.3 に揃え、SBOM を外す。
