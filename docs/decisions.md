@@ -104,7 +104,7 @@ roslyn-skills のプラグインを agent-plugins に移し、roslyn-skills は�
 
 移植の細部は、次のとおり決めた（2026-12-24）。
 
-- プラグインの新しい名前は `roslyn-analyzer` とする。スキルの呼び出しは `/roslyn-analyzer:add-diagnostic`、利用側の設定ファイルは `.claude/roslyn-analyzer/add-diagnostic.md` になる。
+- プラグインの新しい名前は `roslyn-analyzer` とする。スキルの呼び出しは `/roslyn-analyzer:add-diagnostic` になる。
 - agent-plugins の CLAUDE.md の「スクリプトは Bash」の決まりは、「プラグインが主に使われる環境に標準で入っていると見込める言語やツールなら使ってよい。そうした環境を特に想定できないときは、シェル スクリプトを既定とする」に改める。はじめは .NET SDK の例外だけを足すことにしていたが、個別の例外を並べるのをやめた。
 - roslyn-skills の履歴は持ち込む。
 
@@ -121,6 +121,8 @@ file-based app は、プラグインが利用側のリポジトリの中に置�
 - 既定の言語の resx は、プロジェクトに高々 1 つで、名前は `Resources.resx`、対応するクラスは `Resources` に固定する。文字列はすべてリソースに置き、リテラルで書かない。
 - `DiagnosticDescriptor` は、専用のファイルに置いても、アナライザーのファイルに置いてもよい。
 - 接頭辞はソリューションに 1 つ。抑制の ID は「接頭辞＋S＋連番」で、S は接頭辞に含まれない。
+- 規則のページは `docs/rules/<ID>.md`、索引は `docs/rules/README.md` に固定する。ヘルプ リンクは、github.com にある `origin` の既定のブランチの URL に固定し、github.com でなければエラーにする。抑制にはページを作らない。
+- 設定ファイルは持たない。決まりを増やして、設定できることを無くすほうを選ぶ。
 - リソースのクラスは `Microsoft.CodeAnalysis.ResxSourceGenerator` で生成する。パッケージ参照があるかは、スキルでは検出しない。正式リリースされる気配が無いので、将来は自前の ResxSourceGenerator に移す。ただし、agent-plugins では当面、自前のものを使わない。
 
 ### MSBuild の設定は、msbuild-sdks の MSBuild SDK で配る
