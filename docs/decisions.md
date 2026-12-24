@@ -98,9 +98,17 @@ aetos382/agent-plugins#19 を not planned で閉じたときのコメント（20
 
 roslyn-skills のプラグインを agent-plugins に移し、roslyn-skills はアーカイブする（2026-12-22 に決定）。agent-plugins は、多数のプラグインを置く前提で名付けたリポジトリで、devcontainer-feature-development を作った時点で、roslyn-skills を統合するつもりだった。roslyn-skills という名前は、配るのがスキルだけでなくプラグインなので、もう合っていない。
 
-スキルが呼ぶ補助ツールは、NuGet パッケージ（`Aetos.RoslynSkills.Tools`、`dotnet tool exec` で実行）から、プラグインに同梱する file-based app（`dotnet <file>.cs`）に戻す方向で検討する。ツールにしたのは roslyn-skills の 86adc71（2026-09-04）で、バージョンをスキルの文書の 3 か所に書いて `/release` で揃えること、NuGet.org への公開、公開までの間に未公開のバージョンを呼ぶことが、その手間として残っている。file-based app なら、スクリプトはプラグインと同じバージョンで届く。NuGet の公開が要らなくなるので、統合の障りも減る。
+スキルが呼ぶ補助ツールは、NuGet パッケージ（`Aetos.RoslynSkills.Tools`、`dotnet tool exec` で実行）から、プラグインに同梱する file-based app（`dotnet <file>.cs`）に戻す。ツールにしたのは roslyn-skills の 86adc71（2026-09-04）で、バージョンをスキルの文書の 3 か所に書いて `/release` で揃えること、NuGet.org への公開、公開までの間に未公開のバージョンを呼ぶことが、その手間として残っている。file-based app なら、スクリプトはプラグインと同じバージョンで届く。NuGet の公開が要らなくなるので、統合の障りも減る。
 
 統合を止める強い理由はなかった。agent-plugins に .NET の CI と Renovate の nuget の対象が加わること、公開済みの NuGet パッケージは消せず非推奨にして残すことは、受け入れる。
+
+移植の細部は、次のとおり決めた（2026-12-24）。
+
+- プラグインの新しい名前は `roslyn-analyzer` とする。スキルの呼び出しは `/roslyn-analyzer:add-diagnostic`、利用側の設定ファイルは `.claude/roslyn-analyzer/add-diagnostic.md` になる。
+- agent-plugins の CLAUDE.md の「スクリプトは Bash」の決まりに、「.NET SDK が必ずある環境で使うプラグインは、C# の file-based app でもよい」という例外を足す。
+- roslyn-skills の履歴は持ち込む。
+
+file-based app は、プラグインが利用側のリポジトリの中に置かれると、そのリポジトリの Directory.Build.props、Directory.Build.targets、Directory.Packages.props、.editorconfig、.globalconfig を読み込む。スクリプトと同じディレクトリに自前の設定ファイルを置くと遮れることを、.NET SDK 11.0.101 で確かめた。遮れないのは NuGet.config で、これは受け入れる。NuGet.config を置いて遮ると、利用者自身が設定したフィードまで使えなくなるためである。global.json は作業用ディレクトリから探されるので、リポジトリの外で実行すれば影響しない。
 
 ### MSBuild の設定は、msbuild-sdks の MSBuild SDK で配る
 

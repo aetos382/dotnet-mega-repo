@@ -62,12 +62,8 @@ WPF、Windows Forms、WinUI 3、MAUI のアプリで SDK を使えるかの検�
 
 [decisions.md](decisions.md) の「roslyn-skills を agent-plugins に統合し、補助ツールを file-based app に戻す」の作業。最優先ではないので、1 の情報収集と、2 のハーネスの実装を先に進める（2026-12-22 にユーザーが決定）。着手するときは、次の順に進める。
 
-1. roslyn-skills の中で、補助ツールを file-based app に戻し、テストと evals が通ることを確かめる。プラグインが検査する側のリポジトリの中にあるとき、そのリポジトリの Directory.Build.props や Directory.Packages.props がスクリプトのビルドに混ざるかどうかも、ここで確かめる。
-2. agent-plugins でブランチを作り、roslyn-skills を取り込む。スキルとスクリプトは `plugins/<新しい名前>/` に、テスト、evals、.NET のビルド設定は `plugins/` の外に置く。.NET のビルド設定をリポジトリの直下に置かないのは、file-based app が祖先のディレクトリの設定を読み込むと見られるためである。開発方針は `.claude/rules/<新しい名前>.md` に移す。CI と Renovate の nuget の対象も整える。2 つのリポジトリはどちらも sha1 なので、履歴を持ち込める。
+1. roslyn-skills の中で、補助ツールを file-based app に戻し、テストと evals が通ることを確かめる。roslyn-skills の `feature/file-based-tool` ブランチにコミットした（2026-12-24。push とプル リクエストはまだ）。単体テストと、evals のうちエージェントを動かさない部分（`check`、`list`、`new-run`、`grade`）は通った。エージェントに実行させる evals はまだ動かしていない。
+2. agent-plugins でブランチを作り、roslyn-skills を取り込む。スキルとスクリプト（`plugin/tools/` の設定ファイルを含む）は `plugins/roslyn-analyzer/` に、テスト、evals、.NET のビルド設定は `plugins/` の外に置く。.NET のビルド設定をリポジトリの直下に置かないのは、file-based app が祖先のディレクトリの設定を読み込むと見られるためである。開発方針は `.claude/rules/roslyn-analyzer.md` に移す。CI と Renovate の nuget の対象も整える。2 つのリポジトリはどちらも sha1 なので、履歴を持ち込める。
 3. roslyn-skills をアーカイブし、nuget.org の `Aetos.RoslynSkills.Tools` を非推奨にする。どちらもユーザーが手で行う。
 
-まだ決めていないことは、次のとおりである。
-
-- プラグインの新しい名前。名前を変えると、スキルの呼び出しと、利用側の設定ファイルのパス（`.claude/roslyn-skills/add-diagnostic.md`）も変わる。
-- agent-plugins の CLAUDE.md は、プラグインを構成するスクリプトを Bash に限っている。このプラグインのスクリプトを C# の file-based app にすることを、例外としてどこに書くか。
-- roslyn-skills の履歴を持ち込むか。
+名前、スクリプトの決まりの例外、履歴の扱いは決まった（decisions.md の同じ節）。
