@@ -110,6 +110,19 @@ roslyn-skills のプラグインを agent-plugins に移し、roslyn-skills は�
 
 file-based app は、プラグインが利用側のリポジトリの中に置かれると、そのリポジトリの Directory.Build.props、Directory.Build.targets、Directory.Packages.props、.editorconfig、.globalconfig を読み込む。スクリプトと同じディレクトリに自前の設定ファイルを置くと遮れることを、.NET SDK 11.0.101 で確かめた。遮れないのは NuGet.config で、これは受け入れる。NuGet.config を置いて遮ると、利用者自身が設定したフィードまで使えなくなるためである。global.json は作業用ディレクトリから探されるので、リポジトリの外で実行すれば影響しない。
 
+### add-diagnostic は、理想の形のソリューションだけに対応する
+
+2026-12-25 に決定。aetos382/agent-plugins の `roslyn-analyzer` プラグインの `add-diagnostic` スキルは、まっさらなソリューションに、このスキルだけを使って診断が追加されてきた、という前提で作る。前提から外れる状況に遭ったら、何も書かずに止まってエラーを報告し、直すのは人間の仕事とする。既存の多様なプロジェクトに後から適用することは考えない。多様な構成に合わせて推測するコードが増え、それでも誤る場合が残ったためである。
+
+前提にする形は次のとおりである。スキルの側の仕様は `references/layout.md` にある。
+
+- アナライザーのプロジェクトは、1 つのソリューションに複数あってよい。
+- ID、カテゴリ、カスタム タグ（任意）の定義ファイルは、同じフォルダにあり、それぞれソリューションに高々 1 つ。ID はすべて定数で参照する。
+- 既定の言語の resx は、プロジェクトに高々 1 つ。文字列はすべてリソースに置き、リテラルで書かない。
+- `DiagnosticDescriptor` は、専用のファイルに置いても、アナライザーのファイルに置いてもよい。
+- 接頭辞はソリューションに 1 つ。抑制の ID は「接頭辞＋S＋連番」で、S は接頭辞に含まれない。
+- リソースのクラスは `Microsoft.CodeAnalysis.ResxSourceGenerator` で生成する。正式リリースされる気配が無いので、将来は自前の ResxSourceGenerator に移す。ただし、agent-plugins では当面、自前のものを使わない。
+
 ### MSBuild の設定は、msbuild-sdks の MSBuild SDK で配る
 
 大文字のリポジトリで共通の MSBuild の設定（Directory.Build.props と Directory.Build.targets の共通部分、テスト用の props と targets、.globalconfig、CodeStyle などの `GlobalPackageReference`）を、msbuild-sdks の MSBuild SDK（NuGet パッケージ）にまとめて配る（2026-12-22 に決定）。各リポジトリは global.json の `msbuild-sdks` で SDK のバージョンを指定し、Renovate がそれを更新する。
