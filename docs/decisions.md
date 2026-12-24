@@ -118,10 +118,10 @@ file-based app は、プラグインが利用側のリポジトリの中に置�
 
 - アナライザーのプロジェクトは、1 つのソリューションに複数あってよい。
 - ID、カテゴリ、カスタム タグ（任意）の定義ファイルは、同じフォルダにあり、それぞれソリューションに高々 1 つ。ID はすべて定数で参照する。
-- 既定の言語の resx は、プロジェクトに高々 1 つ。文字列はすべてリソースに置き、リテラルで書かない。
+- 既定の言語の resx は、プロジェクトに高々 1 つで、名前は `Resources.resx`、対応するクラスは `Resources` に固定する。文字列はすべてリソースに置き、リテラルで書かない。
 - `DiagnosticDescriptor` は、専用のファイルに置いても、アナライザーのファイルに置いてもよい。
 - 接頭辞はソリューションに 1 つ。抑制の ID は「接頭辞＋S＋連番」で、S は接頭辞に含まれない。
-- リソースのクラスは `Microsoft.CodeAnalysis.ResxSourceGenerator` で生成する。正式リリースされる気配が無いので、将来は自前の ResxSourceGenerator に移す。ただし、agent-plugins では当面、自前のものを使わない。
+- リソースのクラスは `Microsoft.CodeAnalysis.ResxSourceGenerator` で生成する。パッケージ参照があるかは、スキルでは検出しない。正式リリースされる気配が無いので、将来は自前の ResxSourceGenerator に移す。ただし、agent-plugins では当面、自前のものを使わない。
 
 ### MSBuild の設定は、msbuild-sdks の MSBuild SDK で配る
 
