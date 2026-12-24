@@ -41,9 +41,8 @@ BlueBlaze の Renovate のプル リクエスト #400（「Update .NET SDK versi
 3. aetos382/actions の .NET の CI の composite action。`dotnet-test` として、v1.3.0 で公開した（2026-12-24）。PSAsync2 と BlueBlaze の CI を置き換え、CI の無かった EventSourceToolkit、LearnAsync、RoslynTesting に CI を足した。どれも SDK は 0.1.3 に上げた。残りは、次のとおりである。
    1. EventSourceToolkit、LearnAsync、RoslynTesting で、Renovate が動き始めた（2026-12-24 に確認）。Roslyn を 5.13.0 に上げるプル リクエスト（aetos382/EventSourceToolkit#8、aetos382/RoslynTesting#9）は、Roslyn 5.13 以上を含む .NET SDK に上げるまでマージしない（[decisions.md](decisions.md) の「Roslyn の更新は automerge せず、Renovate の設定は共有 preset に揃える」）。
    2. ロックファイルの検査をやめ、Actions のポリシーで守る（[decisions.md](decisions.md) の「ロックファイルでの固定は、CI の検査ではなく Actions のポリシーで守る」）。
-      - PSAsync2、EventSourceToolkit、LearnAsync、RoslynTesting の `ci/remove-verify-actions-lock` で検査のジョブを消し、actions、agent-plugins、devcontainer-features、msbuild-sdks、renovate-presets の `chore/remove-actions-lock-hook` で pre-commit hook を消す。どれもマージ待ちである（2026-12-24）。dotfiles の hook を消すパッチは、artifact で渡す。
-      - 4 つの検査のジョブがマージで消えたら、aetos382/actions から `verify-actions-lock` を消す。actions の CI の `actions-lock` ジョブもこの action を使っているので、あわせて直す。`v1.4.0` と `v1.5.0` のタグは残す。
-      - ハーネスのリポジトリの CI に以前からある `actions-lock` ジョブも消すかは、決めていない。
+      - 大文字の 4 リポジトリの検査のジョブと、ハーネスの 6 リポジトリの pre-commit hook は、消すプル リクエストがマージされた（2026-12-24）。
+      - ハーネスの 6 リポジトリの CI の `actions-lock` ジョブも消す。aetos382/actions#13（`verify-actions-lock` action の本体も消す）、aetos382/agent-plugins#90、aetos382/devcontainer-features#115、aetos382/msbuild-sdks#14、aetos382/renovate-presets#89 がマージ待ちである（2026-12-24）。dotfiles は、`ci/remove-actions-lock-job` のパッチを artifact で渡す。action の `v1.4.0` と `v1.5.0` のタグは残す。
       - ポリシーを各リポジトリに確実に適用する仕組みは、後の課題である。safe-settings のようなものを自作することを想定している（ユーザーの案）。それまで、ポリシーは有効になっていない。
    3. BlueBlaze で action を更新する Renovate のプル リクエストが出たら、`build-failure-analysis.lock.yml` まで書き換えていないかを確かめる。`gh actions-lock` を引数なしで実行すると、`gh aw` が生成したこのファイルの `uses` もタグに書き換わるためである。
 

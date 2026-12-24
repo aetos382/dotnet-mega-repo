@@ -212,10 +212,11 @@ nuget.org に公開したパッケージは消せないので、直接 push せ�
 
 ### ロックファイルでの固定は、CI の検査ではなく Actions のポリシーで守る
 
-2026-12-24 に決定した。ワークフローを `.github/workflows/actions.lock` に載せることは、GitHub の Actions のポリシーの「Require lockfile」で守る。aetos382/actions の `verify-actions-lock` action と、同じ名前の pre-commit hook は使わず、消す。
+2026-12-24 に決定した。ワークフローを `.github/workflows/actions.lock` に載せることは、GitHub の Actions のポリシーの「Require lockfile」で守る。aetos382/actions の `verify-actions-lock` action と、同じ名前の pre-commit hook、ハーネスのリポジトリの CI の `actions-lock` ジョブは使わず、消す。
 
 - ロックファイルに載っているワークフローは、ポリシーが無くても、`uses` がロックファイルと食い違えば実行時に失敗する。載っていないワークフローは、ポリシーが無ければ、固定されないまま動く（[Workflow dependency lockfiles](https://docs.github.com/en/actions/concepts/security/workflow-dependency-lockfiles)）。どちらもドキュメントの記述で、実際にずらして確かめてはいない。
 - `release.yml` のようにプル リクエストで動かないワークフローのずれは、実行するまで分からない。これは受け入れる。
+- `gh-actions-lock` のバージョンが `renovate.json` と `.devcontainer/versions.sh` で一致していることの検査も、`actions-lock` ジョブと一緒になくなる。Renovate が 1 つのプル リクエストで両方を更新するので、これも受け入れる。
 - ポリシーを Active にすると、ロックファイルに載っていないワークフローは止まる。BlueBlaze の `build-failure-analysis.lock.yml`（`gh aw` の生成物で、コミット ハッシュで固定している）は載せていないので、対象から外す。再利用可能ワークフローは、呼び出し先のリポジトリのロックファイルに載っている必要がある。
 - Evaluate は、ドキュメントでは GitHub Enterprise Cloud だけの機能とされている。個人のリポジトリの設定画面でも選べるが、働くかは確かめていない。
 
@@ -247,7 +248,7 @@ C# Dev Kit は、`repos/` の下のプロジェクトを `/tmp` の一時的な�
 
 ### 各リポジトリの Git hook
 
-`.gitconfig` で Config-based hooks を定義しているリポジトリは、次のとおりである（2026-12-24 時点。`verify-actions-lock` は消すプル リクエストを作ったので、載せていない）。
+`.gitconfig` で Config-based hooks を定義しているリポジトリは、次のとおりである（2026-12-24 時点）。
 
 - block-commit-to-main：Logora、actions、agent-plugins、devcontainer-features、dotfiles、msbuild-sdks、renovate-presets
 - lint-staged：BlueBlaze（`npx lint-staged` なので、npm の依存パッケージが要る）
