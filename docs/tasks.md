@@ -37,23 +37,21 @@ BlueBlaze の Renovate のプル リクエスト #400（「Update .NET SDK versi
 1 で決めたものを、依存される側から順に実装する。
 
 1. msbuild-sdks の MSBuild SDK。`Aetos.Build.Sdk` を nuget.org で公開している（最新は、2026-12-24 に公開した 0.1.3）。直すところが見つかったら、新しいバージョンを出す。
-2. agent-plugins の .NET 固有のプラグイン。パッケージで配れないファイルを配る skill を持つ。`dotnet-repo` として、agent-plugins の `plugins/dotnet-repo/` に実装した（2026-12-23、aetos382/agent-plugins#87）。2026-12-24 までに、RoslynTesting、BlueBlaze、EventSourceToolkit、LearnAsync、PSAsync2 への適用が済んだ。Logora は SDK の導入の後にする。Renovate の GitHub App は、CI の無いリポジトリでは、CI ができてから入れる。
+2. agent-plugins の .NET 固有のプラグイン。パッケージで配れないファイルを配る skill を持つ。`dotnet-repo` として、agent-plugins の `plugins/dotnet-repo/` に実装した（2026-12-23、aetos382/agent-plugins#87）。2026-12-24 までに、RoslynTesting、BlueBlaze、EventSourceToolkit、LearnAsync、PSAsync2、Logora への適用が済んだ。Renovate の GitHub App は、CI の無いリポジトリでは、CI ができてから入れる。
 3. aetos382/actions の .NET の CI の composite action。`dotnet-test` として、v1.3.0 で公開した（2026-12-24）。PSAsync2 と BlueBlaze の CI を置き換え、CI の無かった EventSourceToolkit、LearnAsync、RoslynTesting に CI を足した。どれも SDK は 0.1.3 に上げた。残りは、次のとおりである。
    1. EventSourceToolkit、LearnAsync、RoslynTesting で、Renovate が動き始めた（2026-12-24 に確認）。Roslyn を 5.13.0 に上げるプル リクエスト（aetos382/EventSourceToolkit#8、aetos382/RoslynTesting#9）は、Roslyn 5.13 以上を含む .NET SDK に上げるまでマージしない（[decisions.md](decisions.md) の「Roslyn の更新は automerge せず、Renovate の設定は共有 preset に揃える」）。
    2. ロックファイルの検査をやめ、Actions のポリシーで守る（[decisions.md](decisions.md) の「ロックファイルでの固定は、CI の検査ではなく Actions のポリシーで守る」）。
       - 検査のジョブ、pre-commit hook、`verify-actions-lock` action は、どのリポジトリからも消した（2026-12-24）。action の `v1.4.0` と `v1.5.0` のタグは残してある。ワークスペースの外の textlint-asciidoc と aetos.blog には、同じ pre-commit hook が残っている。
       - ポリシーを各リポジトリに確実に適用する仕組みは、後の課題である。safe-settings のようなものを自作することを想定している（ユーザーの案）。それまで、ポリシーは有効になっていない。
       - ポリシーは、ユーザーが手元から `POST /repos/{owner}/{repo}/actions/policies` で追加する。この Codespace のトークンには権限がなく、読み取りも 403 になる（2026-12-24 に確認）。`~ALL` が CodeQL の default setup、Dependabot、Copilot のレビューも止めるかはドキュメントに書かれていないので、agent-plugins だけで先に試す。BlueBlaze は `build-failure-analysis.lock.yml` を `exclude` に入れる。
-      - ロックファイルが無かった csharp-polyfills と roslyn-skills は aetos382/csharp-polyfills#1 と aetos382/roslyn-skills#14 で、Logora は aetos382/Logora#21（SDK の導入と `dotnet-repo:setup` の適用を含む）で足す。どれもマージ待ちである（2026-12-24）。この 3 つは、マージしてからポリシーを追加する。
+      - csharp-polyfills、roslyn-skills、Logora にもロックファイルを足した（2026-12-24）。これで、このワークスペースのどのリポジトリにもポリシーを追加できる。
    3. BlueBlaze で action を更新する Renovate のプル リクエストが出たら、`build-failure-analysis.lock.yml` まで書き換えていないかを確かめる。`gh actions-lock` を引数なしで実行すると、`gh aw` が生成したこのファイルの `uses` もタグに書き換わるためである。
 
 SDK は、2 と 3 を待たずに、大文字のリポジトリに導入する。導入するときは、`MSTest.Sdk` も 4.5.3 に揃え、SBOM を外す。
 
-2026-12-23 に、RoslynTesting、PSAsync2、EventSourceToolkit、LearnAsync、BlueBlaze に 0.1.2 を導入した。プロジェクトのある大文字のリポジトリには、すべて導入が済んでいる。
+大文字の 6 リポジトリには、すべて導入が済んでいる（2026-12-24 に Logora に 0.1.3 を入れて終えた）。
 
 WPF、Windows Forms、WinUI 3、MAUI のアプリで SDK を使えるかの検証は、aetos382/msbuild-sdks#9 で扱う。着手の時期は決めていない。
-
-Logora にはプロジェクトがまだないので、いつ導入してもよい。
 
 気をつけること。
 
