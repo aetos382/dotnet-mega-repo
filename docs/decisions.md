@@ -105,7 +105,7 @@ roslyn-skills のプラグインを agent-plugins に移し、roslyn-skills は�
 移植の細部は、次のとおり決めた（2026-12-24）。
 
 - プラグインの新しい名前は `roslyn-analyzer` とする。スキルの呼び出しは `/roslyn-analyzer:add-diagnostic`、利用側の設定ファイルは `.claude/roslyn-analyzer/add-diagnostic.md` になる。
-- agent-plugins の CLAUDE.md の「スクリプトは Bash」の決まりに、「.NET SDK が必ずある環境で使うプラグインは、C# の file-based app でもよい」という例外を足す。
+- agent-plugins の CLAUDE.md の「スクリプトは Bash」の決まりは、「プラグインが主に使われる環境に標準で入っていると見込める言語やツールなら使ってよい。そうした環境を特に想定できないときは、シェル スクリプトを既定とする」に改める。はじめは .NET SDK の例外だけを足すことにしていたが、個別の例外を並べるのをやめた。
 - roslyn-skills の履歴は持ち込む。
 
 file-based app は、プラグインが利用側のリポジトリの中に置かれると、そのリポジトリの Directory.Build.props、Directory.Build.targets、Directory.Packages.props、.editorconfig、.globalconfig を読み込む。スクリプトと同じディレクトリに自前の設定ファイルを置くと遮れることを、.NET SDK 11.0.101 で確かめた。遮れないのは NuGet.config で、これは受け入れる。NuGet.config を置いて遮ると、利用者自身が設定したフィードまで使えなくなるためである。global.json は作業用ディレクトリから探されるので、リポジトリの外で実行すれば影響しない。
