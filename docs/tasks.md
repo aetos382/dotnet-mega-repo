@@ -77,5 +77,5 @@ WPF、Windows Forms、WinUI 3、MAUI のアプリで SDK を使えるかの検�
 `Microsoft.CodeAnalysis.ResxSourceGenerator` は 1 年以上更新がなく、正式版が出る気配もないので、自前のソース ジェネレーターに移す（2026-12-25 にユーザーが決定）。リポジトリは `repos/ResxSourceGenerator`（aetos382/ResxSourceGenerator）で、2026-12-25 の時点では空である。
 
 - BlueBlaze の `Generators/ResxSourceGenerator` に、自作のソース ジェネレーターがすでにある。これを出発点にするかは決めていない。
-- agent-plugins の `add-diagnostic` スキルは、それまで `Microsoft.CodeAnalysis.ResxSourceGenerator` を前提にする。移すときは、補助ツールの `ProjectInfo.cs` のパッケージ名と、スキルの文書を直す。
+- agent-plugins の `add-diagnostic` スキルは、当面 `Microsoft.CodeAnalysis.ResxSourceGenerator` のままにし、自前のものは使わない（2026-12-25 にユーザーが決定）。
 - 今のパッケージは、EventSourceToolkit、Logora、PSAsync2、RoslynTesting が使っている。
