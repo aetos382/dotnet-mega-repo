@@ -6,6 +6,7 @@
 msbuild-sdks
 roslyn-skills
 csharp-polyfills
+ResxSourceGenerator
 
 # ハーネス（道具）
 actions

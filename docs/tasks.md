@@ -71,3 +71,11 @@ WPF、Windows Forms、WinUI 3、MAUI のアプリで SDK を使えるかの検�
 3. roslyn-skills をアーカイブし、nuget.org の `Aetos.RoslynSkills.Tools` を非推奨にする。どちらもユーザーが手で行う。
 
 名前、スクリプトの決まりの例外、履歴の扱いは決まった（decisions.md の同じ節）。
+
+## 4. 自前の ResxSourceGenerator
+
+`Microsoft.CodeAnalysis.ResxSourceGenerator` は 1 年以上更新がなく、正式版が出る気配もないので、自前のソース ジェネレーターに移す（2026-12-25 にユーザーが決定）。リポジトリは `repos/ResxSourceGenerator`（aetos382/ResxSourceGenerator）で、2026-12-25 の時点では空である。
+
+- BlueBlaze の `Generators/ResxSourceGenerator` に、自作のソース ジェネレーターがすでにある。これを出発点にするかは決めていない。
+- agent-plugins の `add-diagnostic` スキルは、それまで `Microsoft.CodeAnalysis.ResxSourceGenerator` を前提にする。移すときは、補助ツールの `ProjectInfo.cs` のパッケージ名と、スキルの文書を直す。
+- 今のパッケージは、EventSourceToolkit、Logora、PSAsync2、RoslynTesting が使っている。
