@@ -121,7 +121,7 @@ file-based app は、プラグインが利用側のリポジトリの中に置�
 - 既定の言語の resx は、プロジェクトに高々 1 つで、名前は `Resources.resx`、対応するクラスは `Resources` に固定する。文字列はすべてリソースに置き、リテラルで書かない。
 - `DiagnosticDescriptor` は、専用のファイルに置いても、アナライザーのファイルに置いてもよい。
 - 接頭辞はソリューションに 1 つ。抑制の ID は「接頭辞＋S＋連番」で、S は接頭辞に含まれない。
-- 規則のページは `docs/rules/<ID>.md`、索引は `docs/rules/README.md` に固定する。ヘルプ リンクは、github.com にある `origin` の `main` ブランチの URL に固定し、github.com でなければエラーにする。既定のブランチの名前は調べない。抑制にはページを作らない。
+- 診断には必ず規則のページを作る。場所は `docs/rules/<ID>.md`、索引は `docs/rules/README.md` に固定する。ヘルプ リンクは、github.com にある `origin` の `main` ブランチの URL に固定し、github.com でなければエラーにする。既定のブランチの名前は調べない。抑制にはページを作らない。
 - ビルドの設定は、msbuild-sdks の Aetos.Build.Sdk の既定値（`LangVersion` は `latest` など）に従うものとする。スキルが書くコードと見本も、この設定で警告が出ない書き方にする。スキルでは、この設定になっているかを検出しない。
 - 設定ファイルは持たない。決まりを増やして、設定できることを無くすほうを選ぶ。
 - リソースのクラスは `Microsoft.CodeAnalysis.ResxSourceGenerator` で生成する。パッケージ参照があるかは、スキルでは検出しない。正式リリースされる気配が無いので、将来は自前の ResxSourceGenerator に移す。ただし、agent-plugins では当面、自前のものを使わない。
