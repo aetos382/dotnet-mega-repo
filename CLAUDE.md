@@ -10,7 +10,7 @@ aetos382 の C# 関係のリポジトリを、1 つの Codespace でまとめて
 
 複数の C# リポジトリで共有できるベスト プラクティス（csproj の共通設定、アナライザー設定など）を、ハーネス系のリポジトリで一元管理する。
 
-- 命名規則: kebab-case（小文字始まり）はハーネス系、PascalCase（大文字始まり）はハーネスを使う側のプロダクション コード。例外は `ResxSourceGenerator` で、大文字始まりだがハーネスである。
+- 命名規則: kebab-case（小文字始まり）はハーネス系、PascalCase（大文字始まり）はハーネスを使う側のプロダクション コード。例外は `ResxSourceGenerator` と `MetaAnalyzers` で、大文字始まりだがハーネスである。
 - 共有する csproj の設定などは、`msbuild-sdks` に MSBuild SDK として置く。手本は [microsoft/MSBuildSdks](https://github.com/microsoft/MSBuildSdks)。
 
 次の順に進める。今は 2 の段階である。
@@ -58,6 +58,7 @@ aetos382 の C# 関係のリポジトリを、1 つの Codespace でまとめて
 | `repos/roslyn-skills` | Roslyn アナライザー開発用の Claude Code プラグインと補助ツール。 | ハーネス |
 | `repos/csharp-polyfills` | C# のポリフィルのソース パッケージ（`Aetos.CSharpPolyfills`）。 | ハーネス |
 | `repos/ResxSourceGenerator` | resx からリソースのクラスを生成するソース ジェネレーター。`Microsoft.CodeAnalysis.ResxSourceGenerator` の置き換えにする。中身はまだない。 | ハーネス |
+| `repos/MetaAnalyzers` | Roslyn アナライザーの実装を検査するアナライザー。`Microsoft.CodeAnalysis.Analyzers` を補助する。中身はまだない。 | ハーネス |
 | `repos/actions` | 共通の GitHub Actions の action。 | ハーネス |
 | `repos/agent-plugins` | Claude Code プラグインの marketplace（`aetos382`）。 | ハーネス |
 | `repos/devcontainer-features` | Dev Container Features。このリポジトリの `devcontainer.json` もここの feature を使う。 | ハーネス |
