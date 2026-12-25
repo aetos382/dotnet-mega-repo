@@ -70,6 +70,8 @@ WPF、Windows Forms、WinUI 3、MAUI のアプリで SDK を使えるかの検�
    - エージェントに実行させる evals を動かす。
 3. roslyn-skills をアーカイブし、nuget.org の `Aetos.RoslynSkills.Tools` を非推奨にする。どちらもユーザーが手で行う。
 
+この統合が終わったら、アナライザーをチェックするアナライザー（MetaAnalyzer。`Microsoft.CodeAnalysis.Analyzers` を補うもの）を作る。検査の候補は agent-plugins の `dev/roslyn-analyzer/TODO.md` にある。診断を足すのに `add-diagnostic` スキルを使い、スキルの確認も兼ねる。人間が手で書いた ID の間違いなど、アナライザーで見つけられるものは MetaAnalyzer に任せ、補助ツールの検査には足さない（2026-12-25 に決定）。
+
 名前、スクリプトの決まりの例外、履歴の扱いは決まった（decisions.md の同じ節）。
 
 ## 4. 自前の ResxSourceGenerator
