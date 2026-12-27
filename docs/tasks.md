@@ -56,6 +56,8 @@ SDK は、2 と 3 を待たずに、大文字のリポジトリに導入する�
 1. msbuild-sdks で、`Sdk.props` の `Microsoft.VisualStudio.TestTools.UnitTesting` を足す `ItemGroup` と、README の `MSTestImplicitUsings` の説明を消す。自身のテストの 3 ファイルに `using` を足す。新しいバージョンを公開する。
 2. 利用側のリポジトリで、SDK のバージョンを上げるときに、テストのファイルに `using Microsoft.VisualStudio.TestTools.UnitTesting;` を足す。足さずに上げると、テストがコンパイル エラーになる。先に足しておいてもよい。対象は、文字列の検索で数えたおおよその数で、PSAsync2 が 20、EventSourceToolkit が 16、BlueBlaze が 10、LearnAsync と RoslynTesting が 1 ファイルずつである。Renovate が SDK を上げるプル リクエストは、このために CI が失敗する。
 
+リポジトリのテキスト ファイルの改行を LF に統一することを、ツールで支援する（2026-12-28 に決定）。どういう形で実装するかは決めていない。今は、多くのリポジトリが `.gitattributes` の `* text=auto eol=lf` と `.editorconfig` の `end_of_line = lf` で揃えている。csharp-polyfills、MetaAnalyzers、ResxSourceGenerator には `.gitattributes` が無く、csharp-polyfills には CRLF で登録されたファイルが 2 つある（2026-12-28 に確認）。
+
 WPF、Windows Forms、WinUI 3、MAUI のアプリで SDK を使えるかの検証は、aetos382/msbuild-sdks#9 で扱う。着手の時期は決めていない。
 
 気をつけること。
