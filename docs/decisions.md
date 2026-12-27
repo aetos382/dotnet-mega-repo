@@ -219,6 +219,14 @@ nuget.org に公開したパッケージは消せないので、直接 push せ�
 
 `Aetos.Build.Sdk` で、コンパイラーに読み込ませるパッケージ（アナライザーやソース ジェネレーター）を配るときは、対応する最も古い .NET SDK のコンパイラーで動くバージョンにする必要がある。
 
+### 暗黙の using は一律に無効にし、MSTest も例外にしない
+
+2026-12-28 に決定した。`Aetos.Build.Sdk` は、どのプロジェクトでも `ImplicitUsings` を `disable` にする。`MSTest.Sdk` を使うプロジェクトに `Microsoft.VisualStudio.TestTools.UnitTesting` を暗黙の using として足すのをやめ、テストのファイルにも `using` を明示する。0.1.3 までは足している。
+
+- 暗黙の using を無効にするのは、複数の TFM を持つプロジェクトで、TFM によって暗黙の using の組が違うのを避けるためである。
+- ライブラリかどうかで切り替える案は採らない。テスト プロジェクトも複数の TFM を持つことがある（BlueBlaze の `LexiconGenerator.MSBuild.Tests` は `net481;net11.0`）。
+- TFM が複数あるかで切り替える案も採らない。TFM を 1 つから 2 つに増やすと暗黙の using が消え、コンパイル エラーになる。
+
 ### SBOM は付けず、IsAotCompatible は共通の既定値にしない
 
 - `Microsoft.Sbom.Targets` と `GenerateSBOM` は、SDK で配らず、各リポジトリからも外す（2026-12-23 に決定）。BlueBlaze と LearnAsync では、SDK を導入するときに外す。

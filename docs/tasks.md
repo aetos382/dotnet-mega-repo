@@ -51,6 +51,11 @@ SDK は、2 と 3 を待たずに、大文字のリポジトリに導入する�
 
 大文字の 6 リポジトリには、すべて導入が済んでいる（2026-12-24 に Logora に 0.1.3 を入れて終えた）。
 
+暗黙の using を一律に無効にする（[decisions.md](decisions.md) の「暗黙の using は一律に無効にし、MSTest も例外にしない」）。agent-plugins の分は aetos382/agent-plugins#91 のブランチで直した。残りは、次の順に進める。
+
+1. msbuild-sdks で、`Sdk.props` の `Microsoft.VisualStudio.TestTools.UnitTesting` を足す `ItemGroup` と、README の `MSTestImplicitUsings` の説明を消す。自身のテストの 3 ファイルに `using` を足す。新しいバージョンを公開する。
+2. 利用側のリポジトリで、SDK のバージョンを上げるときに、テストのファイルに `using Microsoft.VisualStudio.TestTools.UnitTesting;` を足す。足さずに上げると、テストがコンパイル エラーになる。先に足しておいてもよい。対象は、文字列の検索で数えたおおよその数で、PSAsync2 が 20、EventSourceToolkit が 16、BlueBlaze が 10、LearnAsync と RoslynTesting が 1 ファイルずつである。Renovate が SDK を上げるプル リクエストは、このために CI が失敗する。
+
 WPF、Windows Forms、WinUI 3、MAUI のアプリで SDK を使えるかの検証は、aetos382/msbuild-sdks#9 で扱う。着手の時期は決めていない。
 
 気をつけること。
@@ -64,7 +69,7 @@ WPF、Windows Forms、WinUI 3、MAUI のアプリで SDK を使えるかの検�
 
 1. roslyn-skills の中で、補助ツールを file-based app に戻し、テストと evals が通ることを確かめる。roslyn-skills の `feature/file-based-tool` ブランチにコミットした（2026-12-24。roslyn-skills ではプル リクエストにせず、このブランチを agent-plugins に直接取り込んだ）。単体テストと、evals のうちエージェントを動かさない部分（`check`、`list`、`new-run`、`grade`）は通った。evals は、その後 agent-plugins で `claude plugin eval` に置き換え、エージェントに実行させて、スキルありの 5 件がすべて合格した（2026-12-25）。
 2. roslyn-skills を agent-plugins に取り込む。agent-plugins の `feature/roslyn-analyzer` ブランチに、履歴ごと取り込んでコミットした（2026-12-24。aetos382/agent-plugins#91）。配布するものは `plugins/roslyn-analyzer/`、テスト、evals、.NET のビルド設定は `dev/roslyn-analyzer/` に置いた。履歴を残すため、プル リクエストは squash や rebase ではなくマージ コミットで取り込む。残っていることは、次のとおりである。
-   - aetos382/agent-plugins#91 は、`add-diagnostic` を理想の形だけに対応するように作り直した（[decisions.md](decisions.md)）。作り直しは push 済みで、その後にレビューをやり直した。指摘は 55〜107 番の 53 件で、1 件ずつ対応している。2026-12-25 の時点で未対応は 22 件である。指摘ファイルは、このワークスペースの `.claude-reviews/` にあり、Git の管理外である。
+   - aetos382/agent-plugins#91 は、`add-diagnostic` を理想の形だけに対応するように作り直した（[decisions.md](decisions.md)）。作り直しは push 済みで、その後にレビューをやり直した。2026-12-28 の時点で、再レビューの分も含めた 123 番までの指摘のうち、未対応は 3 件（121〜123）である。直した分は、まだコミットしていない。指摘ファイルは、このワークスペースの `.claude-reviews/` にあり、Git の管理外である。
    - agent-plugins の dev container に .NET SDK を入れる。
 3. roslyn-skills をアーカイブし、nuget.org の `Aetos.RoslynSkills.Tools` を非推奨にする。どちらもユーザーが手で行う。
 
