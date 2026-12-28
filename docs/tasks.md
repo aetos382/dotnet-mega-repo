@@ -59,9 +59,18 @@ SDK は、2 と 3 を待たずに、大文字のリポジトリに導入する�
 
 1. msbuild-sdks で、`Sdk.props` の `Microsoft.VisualStudio.TestTools.UnitTesting` を足す `ItemGroup` と、README の `MSTestImplicitUsings` の説明を消した（aetos382/msbuild-sdks#16、2026-12-28 にマージ）。0.2.0 として公開した（2026-12-28）。
 2. 利用側のリポジトリのテストに、`using Microsoft.VisualStudio.TestTools.UnitTesting;` を先に足す。足さずに SDK を 0.2.0 に上げると、テストがコンパイル エラーになる。RoslynTesting、LearnAsync、EventSourceToolkit、PSAsync2、BlueBlaze の分はマージした（2026-12-28）。
-3. 利用側のリポジトリの `Aetos.Build.Sdk` を 0.2.0 に上げる。自作の SDK なので、Renovate の待機期間を待たずに自分で上げてよい（2026-12-28 にユーザーが決定）。6 リポジトリのプル リクエストを作った（2026-12-28、マージ待ち）：aetos382/EventSourceToolkit#14、aetos382/PSAsync2#13、aetos382/RoslynTesting#15、aetos382/BlueBlaze#578、aetos382/LearnAsync#11、aetos382/Logora#27。
+3. 利用側のリポジトリの `Aetos.Build.Sdk` を 0.2.0 に上げる。6 リポジトリとも終わった（2026-12-28）。自作の SDK なので、Renovate の待機期間を待たずに自分で上げてよい（2026-12-28 にユーザーが決定）。
 
 参照の起点になるプロジェクトで、NuGet のロックファイルを既定で有効にする（[decisions.md](decisions.md) の「NuGet のロックファイルは、参照の起点になるプロジェクトだけで使う」）。aetos382/msbuild-sdks#17 で、マージした（2026-12-28）。次のマイナー バージョン（0.3.0）で公開する。公開は、利用側の 6 リポジトリが 0.2.0 に上がった後にする。nupkg に入る文章とメッセージを英語にした aetos382/msbuild-sdks#18（2026-12-28 にマージ）も、0.3.0 に入る。msbuild-sdks の Release ワークフローは `--generate-notes` で日本語のリリース ノートを作るので、公開する前に英語に書き直す。利用側では、SDK を上げた後に restore し、できたロックファイルをコミットする。csproj の `RestorePackagesWithLockFile` は消し、`MSTest.Sdk` を使うテストの `OutputType` も、`MSTest.Sdk` が `Exe` にするので消す（BlueBlaze に 7、PSAsync2 に 3、EventSourceToolkit に 2、agent-plugins に 1 プロジェクト）。参照されるだけのプロジェクトのロックファイル（PSAsync2 のアナライザー）も消す。
+
+`Aetos.Build.Sdk` 0.3.0 は、ドラフト リリースまで作った（2026-12-28）。公開は、次の問題への対応をユーザーが決めてからにする。
+
+- ドラフトの nupkg を 6 リポジトリの複製で試した。どれもビルドは成功する。PSAsync2、LearnAsync、RoslynTesting では、SDK のバージョンだけを上げると、CI の restore が NU1004 で失敗する。`IsAotCompatible` が `true` になると、.NET SDK が `Microsoft.NET.ILLink.Tasks` を暗黙に足し、すでにある `packages.lock.json` と食い違うためである。ロックファイルを作り直せば直る。
+- `Microsoft.NET.ILLink.Tasks` のバージョンは .NET SDK で決まる。[decisions.md](decisions.md) の「NuGet のロックファイルは、参照の起点になるプロジェクトだけで使う」に従うと、この 3 リポジトリも global.json の `rollForward` を `disable` にすることになる。
+- 新しく出る AOT とトリミングの警告は、PSAsync2 の IL2070（`AsyncCmdletOverrides.cs`）だけである。
+- ドラフトのリリース ノートに「CI は失敗しない」と書いたのは、ロックファイルがまだ無いプロジェクトにしか当てはまらない。ノートは、扱いが決まるまで手をつけない（2026-12-28 にユーザーが指示）。
+
+リリース ノートを英語で書く決まりを見直す（2026-12-28 にユーザーが提起）。Release ワークフローの `--generate-notes` は日本語のプル リクエストのタイトルを並べるので、英語にするには毎回手で差し替えることになるためである。決まりは dotfiles の `CLAUDE.common.md` の「文章の言語」にある。msbuild-sdks と ResxSourceGenerator が当てはまる。
 
 リポジトリのテキスト ファイルの改行を LF に統一することを、ツールで支援する（2026-12-28 に決定）。どういう形で実装するかは決めていない。今は、多くのリポジトリが `.gitattributes` の `* text=auto eol=lf` と `.editorconfig` の `end_of_line = lf` で揃えている。csharp-polyfills、MetaAnalyzers、ResxSourceGenerator には `.gitattributes` が無く、csharp-polyfills には CRLF で登録されたファイルが 2 つある（2026-12-28 に確認）。
 
