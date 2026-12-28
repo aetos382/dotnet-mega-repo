@@ -61,12 +61,13 @@ SDK は、2 と 3 を待たずに、大文字のリポジトリに導入する�
 2. 利用側のリポジトリのテストに、`using Microsoft.VisualStudio.TestTools.UnitTesting;` を先に足す。足さずに SDK を 0.2.0 に上げると、テストがコンパイル エラーになる。RoslynTesting、LearnAsync、EventSourceToolkit、PSAsync2、BlueBlaze の分はマージした（2026-12-28）。
 3. 利用側のリポジトリの `Aetos.Build.Sdk` を 0.2.0 に上げる。6 リポジトリとも終わった（2026-12-28）。自作の SDK なので、Renovate の待機期間を待たずに自分で上げてよい（2026-12-28 にユーザーが決定）。
 
-`Aetos.Build.Sdk` 0.3.0 を公開した（2026-12-28）。利用側の 6 リポジトリを上げるプル リクエストは、マージ待ちである（aetos382/EventSourceToolkit#15、aetos382/PSAsync2#14、aetos382/RoslynTesting#16、aetos382/LearnAsync#12、aetos382/BlueBlaze#579、aetos382/Logora#28）。SDK の既定に任せられる設定も、同じプル リクエストで消した。残りは、次のとおりである。
+`Aetos.Build.Sdk` 0.3.0 を公開した（2026-12-28）。大文字の 6 リポジトリを上げるプル リクエストは、マージした（2026-12-28）。SDK の既定に任せられる設定も、同じプル リクエストで消した。残りは、次のとおりである。
 
-- agent-plugins の `dev/roslyn-analyzer/` も 0.3.0 に上げ、`MSTest.Sdk` を使うテストの `OutputType` と、csproj の `RestorePackagesWithLockFile` を消す。
+- ResxSourceGenerator（aetos382/ResxSourceGenerator#6）と、agent-plugins の `dev/roslyn-analyzer/`（aetos382/agent-plugins#99）を 0.3.0 に上げるプル リクエストをマージする。
+- agent-plugins の `dotnet-repo` プラグインの setup スキルは、対応する `Aetos.Build.Sdk` を 0.1.2 以上 0.2.0 未満としている。0.3.0 に対応させる。
 - Logora にパッケージにするライブラリを最初に足すときは、global.json の `rollForward` を `disable` にする。ロックファイルに `Microsoft.NET.ILLink.Tasks` が入るためである。
 
-リリース ノートは、GitHub の自動生成の機能で作る（2026-12-28 に決定。決まりは dotfiles の `CLAUDE.common.md` の「リリース ノート」にある）。ResxSourceGenerator のワークフローは aetos382/ResxSourceGenerator#5 で直す（マージ待ち）。
+リリース ノートは、GitHub の自動生成の機能で作る（2026-12-28 に決定。決まりは dotfiles の `CLAUDE.common.md` の「リリース ノート」にある）。ResxSourceGenerator のワークフローは aetos382/ResxSourceGenerator#5 で直した。
 
 リポジトリのテキスト ファイルの改行を LF に統一することを、ツールで支援する（2026-12-28 に決定）。どういう形で実装するかは決めていない。今は、多くのリポジトリが `.gitattributes` の `* text=auto eol=lf` と `.editorconfig` の `end_of_line = lf` で揃えている。csharp-polyfills、MetaAnalyzers、ResxSourceGenerator には `.gitattributes` が無く、csharp-polyfills には CRLF で登録されたファイルが 2 つある（2026-12-28 に確認）。
 
@@ -98,7 +99,4 @@ agent-plugins で残っていることは、次のとおりである。
 
 ## 4. 自前の ResxSourceGenerator
 
-`Aetos.ResxSourceGenerator` 0.1.0 を公開し、大文字のリポジトリへの導入も終えた（2026-12-28）。方針は [decisions.md](decisions.md) の「自前の ResxSourceGenerator は、Microsoft 版の仕様に合わせて新しく書く」にある。残りは、次のとおりである。着手の時期は決めていない。
-
-- 次のバージョンを公開する。生成するフィールドの名前の修正（aetos382/ResxSourceGenerator#4）が、0.1.0 に入っていない。
-- ResxSourceGenerator の `Aetos.Build.Sdk` を 0.3.0 に上げたら、csproj の `RestorePackagesWithLockFile` を消す。
+`Aetos.ResxSourceGenerator` 0.1.0 を公開し、大文字のリポジトリへの導入も終えた（2026-12-28）。方針は [decisions.md](decisions.md) の「自前の ResxSourceGenerator は、Microsoft 版の仕様に合わせて新しく書く」にある。残りは、次のバージョンの公開である。着手の時期は決めていない。生成するフィールドの名前の修正（aetos382/ResxSourceGenerator#4）が、0.1.0 に入っていない。
