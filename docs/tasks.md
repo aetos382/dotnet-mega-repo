@@ -25,6 +25,15 @@ global.json を持つ 7 リポジトリ（大文字の 6 つと roslyn-skills）
 
 BlueBlaze の Renovate のプル リクエスト #400（「Update .NET SDK version」）は放置する（2026-12-22 にユーザーが決定）。対応は要らない。BlueBlaze 自身の devcontainer は SDK 10 のままだが、このワークスペースの情報収集には使わない。
 
+BlueBlaze のほかのプル リクエストを調べた結果は、次のとおりである（2026-12-28）。
+
+- aetos382/BlueBlaze#567、aetos382/BlueBlaze#566、aetos382/BlueBlaze#561 は、そのままマージできる。#567 は `build-failure-analysis.lock.yml` を書き換えていない。
+- aetos382/BlueBlaze#383（ロックファイルの更新）は、`Microsoft.DotNet.ILCompiler` のバージョンの食い違いで失敗する。Renovate は `global.json` の 11.0.100 で 10.0.15 を書き、CI は 11.0.101 で 10.0.16 を求める。`global.json` を 11.0.101 に上げれば通る見込みである。#400 がその変更を含む。
+- aetos382/BlueBlaze#371（atproto の submodule）は、マージしない。atproto が `app.bsky` と `chat.bsky` の lexicon を bluesky-social/bsky に移したので、上げると `Client.Bluesky` の生成元が無くなる。
+- aetos382/BlueBlaze#548（Roslyn 5.13.0）は、Roslyn 5.13 以上を含む .NET SDK に上げるまでマージしない。
+- aetos382/BlueBlaze#297（TypeScript 7）は、typescript-eslint が TypeScript 6.1 以上に対応するまでマージしない。aetos382/BlueBlaze#507（`@types/node` 26）は、Node.js を 26 に上げるときにマージする。
+- Dependabot の aetos382/BlueBlaze#530 と aetos382/BlueBlaze#483 は、`main` がすでに同じか新しいバージョンなので要らない。aetos382/BlueBlaze#533 は、ロックファイルが作り直されていないので通らない。
+
 ### ビルドとテストの手順で気をつけること
 
 - BlueBlaze のビルドには、submodule（`submodules/atproto`）と LexiconGenerator の CLI が要る。submodule は `.devcontainer/post-create.sh` が取得する。CLI は、CI と同じく `dotnet publish Generators/LexiconGenerator/Cli/LexiconGenerator.Cli.csproj -o <ディレクトリ>` で作り、`-p:BlueBlazeGeneratorCliExe=<ディレクトリ>/BlueBlaze.LexiconGenerator.Cli` で渡す。テストは、.NET Framework のテスト プロジェクトを含むので、`--framework net11.0` で流す。
@@ -53,8 +62,9 @@ SDK は、2 と 3 を待たずに、大文字のリポジトリに導入する�
 
 暗黙の using を一律に無効にする（[decisions.md](decisions.md) の「暗黙の using は一律に無効にし、MSTest も例外にしない」）。agent-plugins の分は aetos382/agent-plugins#91 で直した。残りは、次の順に進める。
 
-1. msbuild-sdks で、`Sdk.props` の `Microsoft.VisualStudio.TestTools.UnitTesting` を足す `ItemGroup` と、README の `MSTestImplicitUsings` の説明を消した（aetos382/msbuild-sdks#16、2026-12-28 にマージ）。0.2.0 として公開する。SDK が読むプロパティを減らすので、マイナー バージョンを上げる。
-2. 利用側のリポジトリで、SDK のバージョンを上げるときに、テストのファイルに `using Microsoft.VisualStudio.TestTools.UnitTesting;` を足す。足さずに上げると、テストがコンパイル エラーになる。先に足しておいてもよい。対象は、文字列の検索で数えたおおよその数で、PSAsync2 が 20、EventSourceToolkit が 16、BlueBlaze が 10、LearnAsync と RoslynTesting が 1 ファイルずつである。Renovate が SDK を上げるプル リクエストは、このために CI が失敗する。
+1. msbuild-sdks で、`Sdk.props` の `Microsoft.VisualStudio.TestTools.UnitTesting` を足す `ItemGroup` と、README の `MSTestImplicitUsings` の説明を消した（aetos382/msbuild-sdks#16、2026-12-28 にマージ）。GitHub の v0.2.0 のリリースは公開した。nuget.org に 0.2.0 が並んでいるかを確かめてから、次に進む。
+2. 利用側のリポジトリのテストに、`using Microsoft.VisualStudio.TestTools.UnitTesting;` を先に足す。足さずに SDK を 0.2.0 に上げると、テストがコンパイル エラーになる。aetos382/RoslynTesting#13、aetos382/LearnAsync#10、aetos382/EventSourceToolkit#12 はマージした。aetos382/PSAsync2#10 と aetos382/BlueBlaze#568 は、マージを待っている（2026-12-28）。
+3. 利用側のリポジトリの `Aetos.Build.Sdk` を 0.2.0 に上げる。Renovate のプル リクエストで行う。
 
 リポジトリのテキスト ファイルの改行を LF に統一することを、ツールで支援する（2026-12-28 に決定）。どういう形で実装するかは決めていない。今は、多くのリポジトリが `.gitattributes` の `* text=auto eol=lf` と `.editorconfig` の `end_of_line = lf` で揃えている。csharp-polyfills、MetaAnalyzers、ResxSourceGenerator には `.gitattributes` が無く、csharp-polyfills には CRLF で登録されたファイルが 2 つある（2026-12-28 に確認）。
 
