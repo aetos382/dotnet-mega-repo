@@ -69,7 +69,7 @@ SDK は、2 と 3 を待たずに、大文字のリポジトリに導入する�
 
 WPF、Windows Forms、WinUI 3、MAUI のアプリで SDK を使えるかの検証は、aetos382/msbuild-sdks#9 で扱う。着手の時期は決めていない。
 
-ライブラリのプロジェクトで、`IsAotCompatible` を `true` にすることを検討する（2026-12-28 にユーザーが希望）。2026-12-23 には、対応を確かめていないアセンブリにもトリミングできるという印が付くので、`Aetos.Build.Sdk` の既定値にはしないと決めている（[decisions.md](decisions.md) の「SBOM は付けず、IsAotCompatible は共通の既定値にしない」）。この決定を見直すかどうかも含めて検討する。netstandard2.0 のプロジェクトには付けられないので、net8.0 以降だけを対象にする。
+`Aetos.Build.Sdk` で、ライブラリのプロジェクトの `IsAotCompatible` を既定で `true` にする変更を、0.3.0 の公開より前に入れる（2026-12-28 にユーザーが希望）。対象の条件は、ユーザーの確認を待っている。2026-12-23 には、対応を確かめていないアセンブリにもトリミングできるという印が付くので既定値にしないと決めているため（[decisions.md](decisions.md) の「SBOM は付けず、IsAotCompatible は共通の既定値にしない」）、実装するときにこの決定も書き換える。netstandard2.0 のプロジェクトには付けられないので、net8.0 以降だけを対象にする。
 
 csharp-polyfills の trusted publishing を、msbuild-sdks と同じ形に直す（2026-12-28 にユーザーが希望）。着手の時期は決めていない。
 
