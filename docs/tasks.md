@@ -59,7 +59,7 @@ SDK は、2 と 3 を待たずに、大文字のリポジトリに導入する�
 
 1. msbuild-sdks で、`Sdk.props` の `Microsoft.VisualStudio.TestTools.UnitTesting` を足す `ItemGroup` と、README の `MSTestImplicitUsings` の説明を消した（aetos382/msbuild-sdks#16、2026-12-28 にマージ）。0.2.0 として公開した（2026-12-28）。
 2. 利用側のリポジトリのテストに、`using Microsoft.VisualStudio.TestTools.UnitTesting;` を先に足す。足さずに SDK を 0.2.0 に上げると、テストがコンパイル エラーになる。RoslynTesting、LearnAsync、EventSourceToolkit、PSAsync2、BlueBlaze の分はマージした（2026-12-28）。
-3. 利用側のリポジトリの `Aetos.Build.Sdk` を 0.2.0 に上げる。Renovate が、公開から 3 日待って（2026-12-31 頃）プル リクエストを作り、CI が通れば自動でマージする。Logora も含めて、6 リポジトリとも上がったかを確かめる。
+3. 利用側のリポジトリの `Aetos.Build.Sdk` を 0.2.0 に上げる。自作の SDK なので、Renovate の待機期間を待たずに自分で上げてよい（2026-12-28 にユーザーが決定）。6 リポジトリのプル リクエストを作った（2026-12-28、マージ待ち）：aetos382/EventSourceToolkit#14、aetos382/PSAsync2#13、aetos382/RoslynTesting#15、aetos382/BlueBlaze#578、aetos382/LearnAsync#11、aetos382/Logora#27。
 
 参照の起点になるプロジェクトで、NuGet のロックファイルを既定で有効にする（[decisions.md](decisions.md) の「NuGet のロックファイルは、参照の起点になるプロジェクトだけで使う」）。aetos382/msbuild-sdks#17 で、マージした（2026-12-28）。次のマイナー バージョン（0.3.0）で公開する。公開は、利用側の 6 リポジトリが 0.2.0 に上がった後にする。nupkg に入る文章とメッセージを英語にした aetos382/msbuild-sdks#18（2026-12-28 にマージ）も、0.3.0 に入る。msbuild-sdks の Release ワークフローは `--generate-notes` で日本語のリリース ノートを作るので、公開する前に英語に書き直す。利用側では、SDK を上げた後に restore し、できたロックファイルをコミットする。csproj の `RestorePackagesWithLockFile` は消し、`MSTest.Sdk` を使うテストの `OutputType` も、`MSTest.Sdk` が `Exe` にするので消す（BlueBlaze に 7、PSAsync2 に 3、EventSourceToolkit に 2、agent-plugins に 1 プロジェクト）。参照されるだけのプロジェクトのロックファイル（PSAsync2 のアナライザー）も消す。
 
