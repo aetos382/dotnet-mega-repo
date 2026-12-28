@@ -61,7 +61,7 @@ SDK は、2 と 3 を待たずに、大文字のリポジトリに導入する�
 2. 利用側のリポジトリのテストに、`using Microsoft.VisualStudio.TestTools.UnitTesting;` を先に足す。足さずに SDK を 0.2.0 に上げると、テストがコンパイル エラーになる。RoslynTesting、LearnAsync、EventSourceToolkit、PSAsync2、BlueBlaze の分はマージした（2026-12-28）。
 3. 利用側のリポジトリの `Aetos.Build.Sdk` を 0.2.0 に上げる。Renovate が、公開から 3 日待って（2026-12-31 頃）プル リクエストを作り、CI が通れば自動でマージする。Logora も含めて、6 リポジトリとも上がったかを確かめる。
 
-参照の起点になるプロジェクトで、NuGet のロックファイルを既定で有効にする（[decisions.md](decisions.md) の「NuGet のロックファイルは、参照の起点になるプロジェクトだけで使う」）。aetos382/msbuild-sdks#17 で、マージを待っている（2026-12-28）。次のマイナー バージョンで公開する。利用側では、SDK を上げた後に restore し、できたロックファイルをコミットする。csproj の `RestorePackagesWithLockFile` は消し、参照されるだけのプロジェクトのロックファイル（PSAsync2 のアナライザー）も消す。
+参照の起点になるプロジェクトで、NuGet のロックファイルを既定で有効にする（[decisions.md](decisions.md) の「NuGet のロックファイルは、参照の起点になるプロジェクトだけで使う」）。aetos382/msbuild-sdks#17 で、マージを待っている（2026-12-28）。次のマイナー バージョンで公開する。利用側では、SDK を上げた後に restore し、できたロックファイルをコミットする。csproj の `RestorePackagesWithLockFile` は消し、`MSTest.Sdk` を使うテストの `OutputType` も、`MSTest.Sdk` が `Exe` にするので消す（BlueBlaze に 8、PSAsync2 に 3、EventSourceToolkit に 2、agent-plugins に 1 プロジェクト）。参照されるだけのプロジェクトのロックファイル（PSAsync2 のアナライザー）も消す。
 
 リポジトリのテキスト ファイルの改行を LF に統一することを、ツールで支援する（2026-12-28 に決定）。どういう形で実装するかは決めていない。今は、多くのリポジトリが `.gitattributes` の `* text=auto eol=lf` と `.editorconfig` の `end_of_line = lf` で揃えている。csharp-polyfills、MetaAnalyzers、ResxSourceGenerator には `.gitattributes` が無く、csharp-polyfills には CRLF で登録されたファイルが 2 つある（2026-12-28 に確認）。
 

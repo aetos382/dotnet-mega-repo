@@ -230,8 +230,7 @@ nuget.org に公開したパッケージは消せないので、直接 push せ�
 
 2026-12-28 に決定した。`RestorePackagesWithLockFile` は、次のどれかに当てはまるプロジェクトで有効にする。csproj ごとに書かず、`Aetos.Build.Sdk` の既定値にする。
 
-- 実行ファイル（`OutputType` が `Exe` か `WinExe`）
-- `MSTest.Sdk` を使うテスト
+- 実行ファイル（`OutputType` が `Exe` か `WinExe`）。`MSTest.Sdk` を使うテストは、`MSTest.Sdk` が `OutputType` を `Exe` にするので、ここに入る（`UseVSTest` を `true` にしたものは入らない）。
 - `IsPackable` が `true` のもの
 
 ほかのプロジェクトから参照されるだけのライブラリやアナライザーでは、有効にしない。そのロックファイルは、参照する側の restore では使われないためである（[NuGet のドキュメント](https://learn.microsoft.com/nuget/consume-packages/package-references-in-project-files#locking-dependencies)）。サンプルの実行ファイルでは、csproj で `false` にする。
