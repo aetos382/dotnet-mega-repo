@@ -56,7 +56,7 @@ aetos382 の C# 関係のリポジトリを、1 つの Codespace でまとめて
 | --- | --- | --- |
 | `repos/msbuild-sdks` | 共有する MSBuild SDK の置き場。中身はまだない。 | ハーネス |
 | `repos/csharp-polyfills` | C# のポリフィルのソース パッケージ（`Aetos.CSharpPolyfills`）。 | ハーネス |
-| `repos/ResxSourceGenerator` | resx からリソースのクラスを生成するソース ジェネレーター。`Microsoft.CodeAnalysis.ResxSourceGenerator` の置き換えにする。仕様の README と骨組みだけがある。 | ハーネス |
+| `repos/ResxSourceGenerator` | resx からリソースのクラスを生成するソース ジェネレーター。`Microsoft.CodeAnalysis.ResxSourceGenerator` の置き換えにする。 | ハーネス |
 | `repos/MetaAnalyzers` | Roslyn アナライザーの実装を検査するアナライザー。`Microsoft.CodeAnalysis.Analyzers` を補助する。中身はまだない。 | ハーネス |
 | `repos/actions` | 共通の GitHub Actions の action。 | ハーネス |
 | `repos/agent-plugins` | Claude Code プラグインの marketplace（`aetos382`）。 | ハーネス |
