@@ -71,7 +71,7 @@ WPF、Windows Forms、WinUI 3、MAUI のアプリで SDK を使えるかの検�
 
 1. roslyn-skills の中で、補助ツールを file-based app に戻し、テストと evals が通ることを確かめる。roslyn-skills の `feature/file-based-tool` ブランチにコミットした（2026-12-24。roslyn-skills ではプル リクエストにせず、このブランチを agent-plugins に直接取り込んだ）。単体テストと、evals のうちエージェントを動かさない部分（`check`、`list`、`new-run`、`grade`）は通った。evals は、その後 agent-plugins で `claude plugin eval` に置き換え、エージェントに実行させて、スキルありの 5 件がすべて合格した（2026-12-25）。
 2. roslyn-skills を agent-plugins に取り込む。agent-plugins の `feature/roslyn-analyzer` ブランチに、履歴ごと取り込んでコミットした（2026-12-24。aetos382/agent-plugins#91）。配布するものは `plugins/roslyn-analyzer/`、テスト、evals、.NET のビルド設定は `dev/roslyn-analyzer/` に置いた。履歴を残すため、プル リクエストは squash や rebase ではなくマージ コミットで取り込む。残っていることは、次のとおりである。
-   - aetos382/agent-plugins#91 は、`add-diagnostic` を理想の形だけに対応するように作り直した（[decisions.md](decisions.md)）。作り直しは push 済みで、その後にレビューをやり直した。2026-12-28 の時点で、4 回目の再レビューの分も含めた 152 番までの指摘に、すべて対応して push した。5 回目の再レビューをしている。指摘ファイルは、このワークスペースの `.claude-reviews/` にあり、Git の管理外である。
+   - aetos382/agent-plugins#91 は、`add-diagnostic` を理想の形だけに対応するように作り直した（[decisions.md](decisions.md)）。作り直しは push 済みで、その後にレビューをやり直した。レビューは、5 回の再レビューの後、2026-12-28 に終えた。指摘にはすべて対応して push してある。残っているのは、プル リクエストの説明を今の内容に合わせることと、マージである。
    - agent-plugins の dev container に .NET SDK を入れる。
    - agent-plugins の `dev/roslyn-analyzer/` に `Aetos.Build.Sdk` を導入する。aetos382/agent-plugins#91 の統合の後に、別のプル リクエストで行う（2026-12-28 に決定）。今の `.globalconfig` と `Directory.Build.props` は、SDK とほとんど同じ設定を自前で書いているので、無くせる見込みである。SDK のバージョンの書き方は、`.claude/rules/roslyn-analyzer.md` にある Renovate とロックファイルの制約（リポジトリの直下にない `global.json` の更新では、ロックファイルが作り直されない）に合うかを確かめて決める。
 3. roslyn-skills をアーカイブし、nuget.org の `Aetos.RoslynSkills.Tools` を非推奨にする。どちらもユーザーが手で行う。
