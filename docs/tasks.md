@@ -67,16 +67,14 @@ WPF、Windows Forms、WinUI 3、MAUI のアプリで SDK を使えるかの検�
 
 ## 3. roslyn-skills の agent-plugins への統合
 
-[decisions.md](decisions.md) の「roslyn-skills を agent-plugins に統合し、補助ツールを file-based app に戻す」の作業。最優先ではないので、1 の情報収集と、2 のハーネスの実装を先に進める（2026-12-22 にユーザーが決定）。着手するときは、次の順に進める。
+[decisions.md](decisions.md) の「roslyn-skills を agent-plugins に統合し、補助ツールを file-based app に戻す」の作業。統合は 2026-12-28 に終えた。aetos382/agent-plugins#91 をマージし、roslyn-skills をアーカイブして、nuget.org の `Aetos.RoslynSkills.Tools` を非推奨にした。roslyn-skills は、このワークスペースからも外した。配布するものは `plugins/roslyn-analyzer/`、テスト、evals、.NET のビルド設定は `dev/roslyn-analyzer/` にある。
 
-1. roslyn-skills の中で、補助ツールを file-based app に戻し、テストと evals が通ることを確かめる。roslyn-skills の `feature/file-based-tool` ブランチにコミットした（2026-12-24。roslyn-skills ではプル リクエストにせず、このブランチを agent-plugins に直接取り込んだ）。単体テストと、evals のうちエージェントを動かさない部分（`check`、`list`、`new-run`、`grade`）は通った。evals は、その後 agent-plugins で `claude plugin eval` に置き換え、エージェントに実行させて、スキルありの 5 件がすべて合格した（2026-12-25）。
-2. roslyn-skills を agent-plugins に取り込む。agent-plugins の `feature/roslyn-analyzer` ブランチに、履歴ごと取り込んでコミットした（2026-12-24。aetos382/agent-plugins#91）。配布するものは `plugins/roslyn-analyzer/`、テスト、evals、.NET のビルド設定は `dev/roslyn-analyzer/` に置いた。履歴を残すため、プル リクエストは squash や rebase ではなくマージ コミットで取り込む。残っていることは、次のとおりである。
-   - aetos382/agent-plugins#91 は、`add-diagnostic` を理想の形だけに対応するように作り直し（[decisions.md](decisions.md)）、レビューを終えて、2026-12-28 にマージ コミットで取り込んだ。
-   - agent-plugins の dev container に .NET SDK を入れる。
-   - agent-plugins の `dev/roslyn-analyzer/` に `Aetos.Build.Sdk` を導入する。aetos382/agent-plugins#91 の統合の後に、別のプル リクエストで行う（2026-12-28 に決定）。今の `.globalconfig` と `Directory.Build.props` は、SDK とほとんど同じ設定を自前で書いているので、無くせる見込みである。SDK のバージョンの書き方は、`.claude/rules/roslyn-analyzer.md` にある Renovate とロックファイルの制約（リポジトリの直下にない `global.json` の更新では、ロックファイルが作り直されない）に合うかを確かめて決める。
-3. roslyn-skills をアーカイブし、nuget.org の `Aetos.RoslynSkills.Tools` を非推奨にする。どちらもユーザーが手で行う。
+agent-plugins で残っていることは、次のとおりである。
 
-この統合が終わったら、アナライザーをチェックするアナライザー（MetaAnalyzer。`Microsoft.CodeAnalysis.Analyzers` を補うもの）を作る。検査の候補は agent-plugins の `dev/roslyn-analyzer/TODO.md` にある。診断を足すのに `add-diagnostic` スキルを使い、スキルの確認も兼ねる。人間が手で書いた ID の間違いなど、アナライザーで見つけられるものは MetaAnalyzer に任せ、補助ツールの検査には足さない（2026-12-25 に決定）。
+- agent-plugins の dev container に .NET SDK を入れる。
+- agent-plugins の `dev/roslyn-analyzer/` に `Aetos.Build.Sdk` を導入する。aetos382/agent-plugins#91 の統合の後に、別のプル リクエストで行う（2026-12-28 に決定）。今の `.globalconfig` と `Directory.Build.props` は、SDK とほとんど同じ設定を自前で書いているので、無くせる見込みである。SDK のバージョンの書き方は、`.claude/rules/roslyn-analyzer.md` にある Renovate とロックファイルの制約（リポジトリの直下にない `global.json` の更新では、ロックファイルが作り直されない）に合うかを確かめて決める。
+
+次は、アナライザーをチェックするアナライザー（MetaAnalyzer。`Microsoft.CodeAnalysis.Analyzers` を補うもの）を作る。検査の候補は agent-plugins の `dev/roslyn-analyzer/TODO.md` にある。診断を足すのに `add-diagnostic` スキルを使い、スキルの確認も兼ねる。人間が手で書いた ID の間違いなど、アナライザーで見つけられるものは MetaAnalyzer に任せ、補助ツールの検査には足さない（2026-12-25 に決定）。
 
 名前、スクリプトの決まりの例外、履歴の扱いは決まった（decisions.md の同じ節）。
 

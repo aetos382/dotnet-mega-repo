@@ -55,7 +55,6 @@ aetos382 の C# 関係のリポジトリを、1 つの Codespace でまとめて
 | ディレクトリ | 内容 | 権限 |
 | --- | --- | --- |
 | `repos/msbuild-sdks` | 共有する MSBuild SDK の置き場。中身はまだない。 | ハーネス |
-| `repos/roslyn-skills` | Roslyn アナライザー開発用の Claude Code プラグインと補助ツール。 | ハーネス |
 | `repos/csharp-polyfills` | C# のポリフィルのソース パッケージ（`Aetos.CSharpPolyfills`）。 | ハーネス |
 | `repos/ResxSourceGenerator` | resx からリソースのクラスを生成するソース ジェネレーター。`Microsoft.CodeAnalysis.ResxSourceGenerator` の置き換えにする。中身はまだない。 | ハーネス |
 | `repos/MetaAnalyzers` | Roslyn アナライザーの実装を検査するアナライザー。`Microsoft.CodeAnalysis.Analyzers` を補助する。中身はまだない。 | ハーネス |
@@ -79,7 +78,7 @@ Codespaces のトークンの権限は `.devcontainer/devcontainer.json` の `cu
 
 - 各リポジトリは独立したリポジトリである。git の操作は `git -C repos/<名前>` か、そのディレクトリに移動して行う。コミット、ブランチ、プル リクエストは、そのリポジトリのものとして作る。
 - そのリポジトリの `CLAUDE.md`、`.claude/rules/*.md`、`.claude/skills/` は、そのリポジトリのファイルを Read・Edit・Write したときに自動で読み込まれる。rules の `paths` は、そのリポジトリのルートからの相対パスとして照合される。Bash での書き込み（`sed -i`、ヒアドキュメントなど）では読み込まれず、Write で新しいファイルを作るときは書いた後に読み込まれる。作業を始める前に、そのリポジトリのファイルを 1 つ Read で読み、ファイルの変更には Edit と Write を使う。
-- そのリポジトリの `.claude/settings.json` は自動では読み込まれない。権限、プラグイン、MCP サーバー、フックのうち、ここから作業するのに要るものは、このリポジトリの `.claude/settings.json` と `.mcp.json` に写してある。そのリポジトリ側を変えたら、こちらにも反映する。roslyn-skills の `validate-plugin.sh` と、BlueBlaze の `.cs` の変更でビルドするフックは、`$CLAUDE_PROJECT_DIR` やカレント ディレクトリを基準にしているので写していない。
+- そのリポジトリの `.claude/settings.json` は自動では読み込まれない。権限、プラグイン、MCP サーバー、フックのうち、ここから作業するのに要るものは、このリポジトリの `.claude/settings.json` と `.mcp.json` に写してある。そのリポジトリ側を変えたら、こちらにも反映する。BlueBlaze の `.cs` の変更でビルドするフックは、`$CLAUDE_PROJECT_DIR` やカレント ディレクトリを基準にしているので写していない。
 - そのリポジトリの `.claude/agents/*.md` も自動では読み込まれない。スキルがそのエージェントを指定しているときは、定義ファイルを読んで、その内容をプロンプトにして汎用のサブエージェントを起動する。
 - 多くのリポジトリが `main` への直接コミットを pre-commit hook で止めている。どのリポジトリでも、トピック ブランチを作ってからコミットする。hook の定義（各リポジトリの `.gitconfig`）は、post-create.sh が `include.path` で取り込んである。
 - 複数のリポジトリにまたがる変更は、リポジトリごとに別のブランチとプル リクエストにする。依存される側（SDK、preset、feature、プラグイン）を先に発行しないと、依存する側では使えない。

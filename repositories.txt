@@ -4,7 +4,6 @@
 
 # ハーネス（C#）
 msbuild-sdks
-roslyn-skills
 csharp-polyfills
 ResxSourceGenerator
 MetaAnalyzers
