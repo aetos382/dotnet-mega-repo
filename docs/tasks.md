@@ -65,6 +65,8 @@ SDK は、2 と 3 を待たずに、大文字のリポジトリに導入する�
 
 リポジトリのテキスト ファイルの改行を LF に統一することを、ツールで支援する（2026-12-28 に決定）。どういう形で実装するかは決めていない。今は、多くのリポジトリが `.gitattributes` の `* text=auto eol=lf` と `.editorconfig` の `end_of_line = lf` で揃えている。csharp-polyfills、MetaAnalyzers、ResxSourceGenerator には `.gitattributes` が無く、csharp-polyfills には CRLF で登録されたファイルが 2 つある（2026-12-28 に確認）。
 
+`.gitattributes` のロックファイルの行は、`*.lock.json` も `*-lock.json` も `-merge` に揃える。`*-lock.json` に `-text` が効いているリポジトリ（agent-plugins、devcontainer-features、Logora、dotfiles、renovate-presets）は、別の変更で触るときに合わせて直す。msbuild-sdks は aetos382/msbuild-sdks#17 で直した。
+
 WPF、Windows Forms、WinUI 3、MAUI のアプリで SDK を使えるかの検証は、aetos382/msbuild-sdks#9 で扱う。着手の時期は決めていない。
 
 気をつけること。
