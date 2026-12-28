@@ -61,6 +61,8 @@ SDK は、2 と 3 を待たずに、大文字のリポジトリに導入する�
 2. 利用側のリポジトリのテストに、`using Microsoft.VisualStudio.TestTools.UnitTesting;` を先に足す。足さずに SDK を 0.2.0 に上げると、テストがコンパイル エラーになる。RoslynTesting、LearnAsync、EventSourceToolkit、PSAsync2、BlueBlaze の分はマージした（2026-12-28）。
 3. 利用側のリポジトリの `Aetos.Build.Sdk` を 0.2.0 に上げる。Renovate が、公開から 3 日待って（2026-12-31 頃）プル リクエストを作り、CI が通れば自動でマージする。Logora も含めて、6 リポジトリとも上がったかを確かめる。
 
+参照の起点になるプロジェクトで、NuGet のロックファイルを既定で有効にする（[decisions.md](decisions.md) の「NuGet のロックファイルは、参照の起点になるプロジェクトだけで使う」）。msbuild-sdks の `feature/lock-file-default` ブランチ（手元だけ）に実装した（2026-12-28）。次のマイナー バージョンで公開する。利用側では、SDK を上げた後に restore し、できたロックファイルをコミットする。csproj の `RestorePackagesWithLockFile` は消し、参照されるだけのプロジェクトのロックファイル（PSAsync2 のアナライザー）も消す。
+
 リポジトリのテキスト ファイルの改行を LF に統一することを、ツールで支援する（2026-12-28 に決定）。どういう形で実装するかは決めていない。今は、多くのリポジトリが `.gitattributes` の `* text=auto eol=lf` と `.editorconfig` の `end_of_line = lf` で揃えている。csharp-polyfills、MetaAnalyzers、ResxSourceGenerator には `.gitattributes` が無く、csharp-polyfills には CRLF で登録されたファイルが 2 つある（2026-12-28 に確認）。
 
 WPF、Windows Forms、WinUI 3、MAUI のアプリで SDK を使えるかの検証は、aetos382/msbuild-sdks#9 で扱う。着手の時期は決めていない。
@@ -76,8 +78,8 @@ WPF、Windows Forms、WinUI 3、MAUI のアプリで SDK を使えるかの検�
 
 agent-plugins で残っていることは、次のとおりである。
 
-- agent-plugins の dev container に .NET SDK を入れる。`feature/devcontainer-dotnet-sdk` ブランチ（手元だけ）にコミットした（2026-12-28）。
-- agent-plugins の `dev/roslyn-analyzer/` に `Aetos.Build.Sdk` 0.2.0 を導入する。`feature/roslyn-analyzer-aetos-build-sdk` ブランチ（手元だけ）にコミットした（2026-12-28）。SDK のバージョンは `global.json` ではなく `Directory.Build.props` の `<Sdk Name="..." Version="..." />` に書いた。Renovate は、直下にない `global.json` の更新ではロックファイルを作り直さないが、`Directory.Build.props` の更新では、その下のプロジェクトのものを作り直すためである（Renovate のソースで確認）。
+- agent-plugins の dev container に .NET SDK を入れる。aetos382/agent-plugins#96 で、マージを待っている（2026-12-28）。マージしたら、リビルドで書き換わった `devcontainer-lock.json` をコミットする。
+- agent-plugins の `dev/roslyn-analyzer/` に `Aetos.Build.Sdk` 0.2.0 を導入する。aetos382/agent-plugins#95 で、マージを待っている（2026-12-28）。SDK のバージョンは `global.json` ではなく `Directory.Build.props` の `<Sdk Name="..." Version="..." />` に書いた。Renovate は、直下にない `global.json` の更新ではロックファイルを作り直さないが、`Directory.Build.props` の更新では、その下のプロジェクトのものを作り直すためである（Renovate のソースで確認）。
 
 次は、アナライザーをチェックするアナライザー（MetaAnalyzer。`Microsoft.CodeAnalysis.Analyzers` を補うもの）を作る。検査の候補は agent-plugins の `dev/roslyn-analyzer/TODO.md` にある。診断を足すのに `add-diagnostic` スキルを使い、スキルの確認も兼ねる。人間が手で書いた ID の間違いなど、アナライザーで見つけられるものは MetaAnalyzer に任せ、補助ツールの検査には足さない（2026-12-25 に決定）。
 

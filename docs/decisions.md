@@ -226,6 +226,18 @@ nuget.org に公開したパッケージは消せないので、直接 push せ�
 
 `Aetos.Build.Sdk` で、コンパイラーに読み込ませるパッケージ（アナライザーやソース ジェネレーター）を配るときは、対応する最も古い .NET SDK のコンパイラーで動くバージョンにする必要がある。
 
+### NuGet のロックファイルは、参照の起点になるプロジェクトだけで使う
+
+2026-12-28 に決定した。`RestorePackagesWithLockFile` は、次のどれかに当てはまるプロジェクトで有効にする。csproj ごとに書かず、`Aetos.Build.Sdk` の既定値にする。
+
+- 実行ファイル（`OutputType` が `Exe` か `WinExe`）
+- `MSTest.Sdk` を使うテスト
+- `IsPackable` が `true` のもの
+
+ほかのプロジェクトから参照されるだけのライブラリやアナライザーでは、有効にしない。そのロックファイルは、参照する側の restore では使われないためである（[NuGet のドキュメント](https://learn.microsoft.com/nuget/consume-packages/package-references-in-project-files#locking-dependencies)）。サンプルの実行ファイルでは、csproj で `false` にする。
+
+`RestoreLockedMode` が `true` でも、ロックファイルがまだ無いプロジェクトの restore は失敗せず、ロックファイルが作られる（.NET SDK 11.0.101 で確認）。そのため、利用側が SDK を上げただけで CI が止まることはないが、ロックファイルをコミットするまでは固定されない。
+
 ### 暗黙の using は一律に無効にし、MSTest も例外にしない
 
 2026-12-28 に決定した。`Aetos.Build.Sdk` は、どのプロジェクトでも `ImplicitUsings` を `disable` にする。`MSTest.Sdk` を使うプロジェクトに `Microsoft.VisualStudio.TestTools.UnitTesting` を暗黙の using として足すのをやめ、テストのファイルにも `using` を明示する。0.1.3 までは足している。
