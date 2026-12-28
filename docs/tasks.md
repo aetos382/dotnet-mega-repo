@@ -102,7 +102,7 @@ agent-plugins で残っていることは、次のとおりである。
 1. README（仕様）とプロジェクトの骨組みを作る。終わった（2026-12-28、aetos382/ResxSourceGenerator#1）。README では `Microsoft.CodeAnalysis.ResxSourceGenerator` に言及しない（2026-12-28 にユーザーが決定）。csproj の `RestorePackagesWithLockFile` は、`Aetos.Build.Sdk` を 0.3.0 に上げたら消す。
 2. ジェネレーターとテストを実装する。終わった（2026-12-28、aetos382/ResxSourceGenerator#2）。
 3. 0.1.0 を nuget.org に公開する。終わった（2026-12-28）。生成するフィールドの名前の修正（aetos382/ResxSourceGenerator#4、2026-12-28 にマージ）は 0.1.0 に入っていないので、次のバージョンで公開する。
-4. EventSourceToolkit、PSAsync2、RoslynTesting、Logora、BlueBlaze に 1 つずつ導入する。BlueBlaze では、`ResourcesRoslyn` を使っている 2 か所を書き換え、`EmitFormatMethods` を指定する。EventSourceToolkit は終わった（2026-12-28、aetos382/EventSourceToolkit#13）。PSAsync2 も終わった（2026-12-28、aetos382/PSAsync2#12）。RoslynTesting も終わった（2026-12-28、aetos382/RoslynTesting#14）。Logora は aetos382/Logora#26 で導入する（2026-12-28 に作成、マージ待ち）。
+4. EventSourceToolkit、PSAsync2、RoslynTesting、Logora、BlueBlaze に 1 つずつ導入する。BlueBlaze では、`ResourcesRoslyn` を使っている 2 か所を書き換え、`EmitFormatMethods` を指定する。EventSourceToolkit は終わった（2026-12-28、aetos382/EventSourceToolkit#13）。PSAsync2 も終わった（2026-12-28、aetos382/PSAsync2#12）。RoslynTesting も終わった（2026-12-28、aetos382/RoslynTesting#14）。Logora も終わった（2026-12-28、aetos382/Logora#26）。BlueBlaze は aetos382/BlueBlaze#574 で導入する（2026-12-28 に作成、マージ待ち）。BlueBlaze の `Generators/ResxSourceGenerator` は、マージするとソリューションの中では使われなくなる。`BlueBlaze.ResxSourceGenerator` としてパッケージにもなるので、消すかどうかはユーザーに確認する。
 
 - agent-plugins の `add-diagnostic` スキルは、当面 `Microsoft.CodeAnalysis.ResxSourceGenerator` のままにし、自前のものは使わない（2026-12-25 にユーザーが決定）。
-- 今のパッケージは、EventSourceToolkit、Logora、PSAsync2、RoslynTesting が使っている。
+- `Microsoft.CodeAnalysis.ResxSourceGenerator` を使っていた EventSourceToolkit、Logora、PSAsync2、RoslynTesting は、すべて移した（2026-12-28）。
