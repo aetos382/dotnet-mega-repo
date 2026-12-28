@@ -80,6 +80,7 @@ Codespaces のトークンの権限は `.devcontainer/devcontainer.json` の `cu
 - そのリポジトリの `CLAUDE.md`、`.claude/rules/*.md`、`.claude/skills/` は、そのリポジトリのファイルを Read・Edit・Write したときに自動で読み込まれる。rules の `paths` は、そのリポジトリのルートからの相対パスとして照合される。Bash での書き込み（`sed -i`、ヒアドキュメントなど）では読み込まれず、Write で新しいファイルを作るときは書いた後に読み込まれる。作業を始める前に、そのリポジトリのファイルを 1 つ Read で読み、ファイルの変更には Edit と Write を使う。
 - そのリポジトリの `.claude/settings.json` は自動では読み込まれない。権限、プラグイン、MCP サーバー、フックのうち、ここから作業するのに要るものは、このリポジトリの `.claude/settings.json` と `.mcp.json` に写してある。そのリポジトリ側を変えたら、こちらにも反映する。BlueBlaze の `.cs` の変更でビルドするフックは、`$CLAUDE_PROJECT_DIR` やカレント ディレクトリを基準にしているので写していない。
 - そのリポジトリの `.claude/agents/*.md` も自動では読み込まれない。スキルがそのエージェントを指定しているときは、定義ファイルを読んで、その内容をプロンプトにして汎用のサブエージェントを起動する。
+- 変更を私に見せるときは、未コミットのままにするか、push まで済ませる。コミットだけして push していない状態は差分を一番見づらいので、その状態で確認を求めない。push してよいか分からないときは、コミットせずに見せる。
 - 多くのリポジトリが `main` への直接コミットを pre-commit hook で止めている。どのリポジトリでも、トピック ブランチを作ってからコミットする。hook の定義（各リポジトリの `.gitconfig`）は、post-create.sh が `include.path` で取り込んである。
 - 複数のリポジトリにまたがる変更は、リポジトリごとに別のブランチとプル リクエストにする。依存される側（SDK、preset、feature、プラグイン）を先に発行しないと、依存する側では使えない。
 - `repos/BlueBlaze` の pre-commit hook は `npx lint-staged` なので、`node_modules` が要る。post-create.sh が、なければ `npm ci` で入れる。依存関係が変わったら、そのディレクトリで `npm ci` を実行する。

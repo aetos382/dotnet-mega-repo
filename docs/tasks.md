@@ -23,7 +23,7 @@
 
 global.json を持つ 7 リポジトリ（大文字の 6 つと roslyn-skills）は、2026-12-22 に `"version": "11.0.100"`、`"rollForward": "latestFeature"` に揃え、テスト プロジェクトを net11.0 にした（[decisions.md](decisions.md) の「テスト プロジェクトは net11.0 にし、配布するライブラリは net10.0 のサポートを残す」）。この Codespace で、どのリポジトリもビルドとプロパティの評価ができる。
 
-BlueBlaze の開いているプル リクエストの扱いは、次のとおりである（2026-12-28）。.NET SDK は、devcontainer と `global.json` の両方を 11.0.101 に上げた（aetos382/BlueBlaze#561、aetos382/BlueBlaze#400）。`rollForward` を `disable` にする aetos382/BlueBlaze#573 は、マージした。
+BlueBlaze の開いているプル リクエストの扱いは、次のとおりである（2026-12-28）。.NET SDK は、devcontainer と `global.json` の両方を 11.0.101 に上げた（aetos382/BlueBlaze#561、aetos382/BlueBlaze#400）。`rollForward` を `disable` にする aetos382/BlueBlaze#573 は、マージした。後回しにしているのは、「ビルド失敗診断」のワークフローが、Actions のポリシーを直した後に起動するかの確認と、その失敗の報告（aetos382/BlueBlaze#538、aetos382/BlueBlaze#556）にある `copilot_harness.cjs` が見つからない問題の調査である。
 
 - aetos382/BlueBlaze#371（atproto の submodule）は、マージしない。atproto が `app.bsky` と `chat.bsky` の lexicon を bluesky-social/bsky に移したので、上げると `Client.Bluesky` の生成元が無くなる。`renovate.json` で automerge を有効にしているので、CI が通ると自動でマージされる。今は、LexiconGenerator が lexicon の新しい書式 `space-ref` に対応していないので、CI の失敗で止まっている。`space-ref` に対応する前か同時に、`app.bsky` と `chat.bsky` の取得元を bluesky-social/bsky に移す。先に対応だけを入れると、CI が通って、`Client.Bluesky` の生成元が無くなる更新が自動で入るおそれがある。
 - aetos382/BlueBlaze#548（Roslyn 5.13.0）は、Roslyn 5.13 以上を含む .NET SDK に上げるまでマージしない。
@@ -61,7 +61,7 @@ SDK は、2 と 3 を待たずに、大文字のリポジトリに導入する�
 2. 利用側のリポジトリのテストに、`using Microsoft.VisualStudio.TestTools.UnitTesting;` を先に足す。足さずに SDK を 0.2.0 に上げると、テストがコンパイル エラーになる。RoslynTesting、LearnAsync、EventSourceToolkit、PSAsync2、BlueBlaze の分はマージした（2026-12-28）。
 3. 利用側のリポジトリの `Aetos.Build.Sdk` を 0.2.0 に上げる。Renovate が、公開から 3 日待って（2026-12-31 頃）プル リクエストを作り、CI が通れば自動でマージする。Logora も含めて、6 リポジトリとも上がったかを確かめる。
 
-参照の起点になるプロジェクトで、NuGet のロックファイルを既定で有効にする（[decisions.md](decisions.md) の「NuGet のロックファイルは、参照の起点になるプロジェクトだけで使う」）。aetos382/msbuild-sdks#17 で、マージした（2026-12-28）。次のマイナー バージョンで公開する。利用側では、SDK を上げた後に restore し、できたロックファイルをコミットする。csproj の `RestorePackagesWithLockFile` は消し、`MSTest.Sdk` を使うテストの `OutputType` も、`MSTest.Sdk` が `Exe` にするので消す（BlueBlaze に 8、PSAsync2 に 3、EventSourceToolkit に 2、agent-plugins に 1 プロジェクト）。参照されるだけのプロジェクトのロックファイル（PSAsync2 のアナライザー）も消す。
+参照の起点になるプロジェクトで、NuGet のロックファイルを既定で有効にする（[decisions.md](decisions.md) の「NuGet のロックファイルは、参照の起点になるプロジェクトだけで使う」）。aetos382/msbuild-sdks#17 で、マージした（2026-12-28）。次のマイナー バージョン（0.3.0）で公開する。公開は、利用側の 6 リポジトリが 0.2.0 に上がった後にする。利用側では、SDK を上げた後に restore し、できたロックファイルをコミットする。csproj の `RestorePackagesWithLockFile` は消し、`MSTest.Sdk` を使うテストの `OutputType` も、`MSTest.Sdk` が `Exe` にするので消す（BlueBlaze に 8、PSAsync2 に 3、EventSourceToolkit に 2、agent-plugins に 1 プロジェクト）。参照されるだけのプロジェクトのロックファイル（PSAsync2 のアナライザー）も消す。
 
 リポジトリのテキスト ファイルの改行を LF に統一することを、ツールで支援する（2026-12-28 に決定）。どういう形で実装するかは決めていない。今は、多くのリポジトリが `.gitattributes` の `* text=auto eol=lf` と `.editorconfig` の `end_of_line = lf` で揃えている。csharp-polyfills、MetaAnalyzers、ResxSourceGenerator には `.gitattributes` が無く、csharp-polyfills には CRLF で登録されたファイルが 2 つある（2026-12-28 に確認）。
 
@@ -92,7 +92,7 @@ agent-plugins で残っていることは、次のとおりである。
 
 方針は [decisions.md](decisions.md) の「自前の ResxSourceGenerator は、Microsoft 版の仕様に合わせて新しく書く」にある。次の順に進める。
 
-1. README（仕様）とプロジェクトの骨組みを作る。まだ push できていない。この Codespace のトークンに書き込みの権限が無く、403 になる（2026-12-28）。csproj の `RestorePackagesWithLockFile` は、`Aetos.Build.Sdk` を 0.3.0 に上げたら消す。
+1. README（仕様）とプロジェクトの骨組みを作る。作ったものは、まだ push していない。古い Codespace のトークンに書き込みの権限が無かったためである（2026-12-28）。artifact `714cfe28-d6ae-4358-ae08-d0a6fa31027c` の `changes.patch` に置いてある。Codespace を作り直したら、`read_file` で取り出し、`repos/ResxSourceGenerator` の `main` に `git am` で入れて push する。リポジトリが空なので、この最初のコミットだけは `main` に直接入れる。push したら、artifact を消してよいかをユーザーに確かめる。README の仕様は、ユーザーの確認がまだ済んでいない。確認が済むまで 2 に進まない。csproj の `RestorePackagesWithLockFile` は、`Aetos.Build.Sdk` を 0.3.0 に上げたら消す。
 2. ジェネレーターとテストを実装する。
 3. 0.1.0 を nuget.org に公開する。
 4. EventSourceToolkit、PSAsync2、RoslynTesting、Logora、BlueBlaze に 1 つずつ導入する。BlueBlaze では、`ResourcesRoslyn` を使っている 2 か所を書き換え、`EmitFormatMethods` を指定する。
