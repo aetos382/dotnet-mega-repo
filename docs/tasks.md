@@ -88,8 +88,14 @@ agent-plugins で残っていることは、次のとおりである。
 
 ## 4. 自前の ResxSourceGenerator
 
-`Microsoft.CodeAnalysis.ResxSourceGenerator` は 1 年以上更新がなく、正式版が出る気配もないので、自前のソース ジェネレーターに移す（2026-12-25 にユーザーが決定）。リポジトリは `repos/ResxSourceGenerator`（aetos382/ResxSourceGenerator）で、2026-12-25 の時点では空である。
+`Microsoft.CodeAnalysis.ResxSourceGenerator` は 1 年以上更新がなく、正式版が出る気配もないので、自前のソース ジェネレーターに移す（2026-12-25 にユーザーが決定）。リポジトリは `repos/ResxSourceGenerator`（aetos382/ResxSourceGenerator）である。
 
-- BlueBlaze の `Generators/ResxSourceGenerator` に、自作のソース ジェネレーターがすでにある。これを出発点にするかは決めていない。
+方針は [decisions.md](decisions.md) の「自前の ResxSourceGenerator は、Microsoft 版の仕様に合わせて新しく書く」にある。次の順に進める。
+
+1. README（仕様）とプロジェクトの骨組みを作る。
+2. ジェネレーターとテストを実装する。
+3. 0.1.0 を nuget.org に公開する。
+4. EventSourceToolkit、PSAsync2、RoslynTesting、Logora、BlueBlaze に 1 つずつ導入する。BlueBlaze では、`ResourcesRoslyn` を使っている 2 か所を書き換え、`EmitFormatMethods` を指定する。
+
 - agent-plugins の `add-diagnostic` スキルは、当面 `Microsoft.CodeAnalysis.ResxSourceGenerator` のままにし、自前のものは使わない（2026-12-25 にユーザーが決定）。
 - 今のパッケージは、EventSourceToolkit、Logora、PSAsync2、RoslynTesting が使っている。

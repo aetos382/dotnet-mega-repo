@@ -133,6 +133,19 @@ file-based app は、プラグインが利用側のリポジトリの中に置�
 - 設定ファイルは持たない。決まりを増やして、設定できることを無くすほうを選ぶ。
 - リソースのクラスは `Microsoft.CodeAnalysis.ResxSourceGenerator` で生成する。パッケージ参照があるかは、スキルでは検出しない。正式リリースされる気配が無いので、将来は自前の ResxSourceGenerator に移す。ただし、agent-plugins では当面、自前のものを使わない。
 
+### 自前の ResxSourceGenerator は、Microsoft 版の仕様に合わせて新しく書く
+
+2026-12-28 に決定。`Microsoft.CodeAnalysis.ResxSourceGenerator` を使っているリポジトリが、ほぼパッケージの差し替えだけで移れるように、メタデータの名前と動作を同じにする。パッケージ ID は `Aetos.ResxSourceGenerator`、診断 ID の接頭辞は `ARSG` とする。仕様は ResxSourceGenerator リポジトリの README に書く。
+
+- BlueBlaze の `Generators/ResxSourceGenerator` は出発点にしない。フォルダーと `ClassName` を見ない、カルチャつきの resx を除かない、`{0}` を含む文字列のプロパティが `private` になる、という違いがあり、EventSourceToolkit と PSAsync2 ではそのまま使えない。直すと大半を書き換えることになる。
+- Microsoft 版のソース（MIT ライセンス）も移さない。VB への対応と、Roslyn の内部のヘルパーへの依存が付いてくるためである。
+- 次の機能は、6 つの利用側のリポジトリで使われていないので入れない：VB、`AsConstants`、`IncludeDefaultValues`、`OmitGetResourceString`、`NoWarn`。
+- `LocalizableResourceString` を返す `GetLocalizableResourceString` メソッドを、メタデータで指定したときに生成する。EventSourceToolkit と RoslynTesting が、同じものを手で書いているためである。
+
+MetaAnalyzers とは互いに参照するが、どちらもビルド時にだけ使う公開済みのパッケージなので、循環しない。先に ResxSourceGenerator を MetaAnalyzers なしで公開し、それを使う MetaAnalyzers を公開してから、ResxSourceGenerator に MetaAnalyzers を入れる。開発用の参照を更新しただけでは公開しない。
+
+ResxSourceGenerator 自身のリソースのクラスは手で書く。プロジェクトと同じ ID のパッケージを参照すると、restore が NU1108（循環の検出）で失敗するためである（.NET SDK 11.0.101 で確認）。
+
 ### MSBuild の設定は、msbuild-sdks の MSBuild SDK で配る
 
 大文字のリポジトリで共通の MSBuild の設定（Directory.Build.props と Directory.Build.targets の共通部分、テスト用の props と targets、.globalconfig、CodeStyle などの `GlobalPackageReference`）を、msbuild-sdks の MSBuild SDK（NuGet パッケージ）にまとめて配る（2026-12-22 に決定）。各リポジトリは global.json の `msbuild-sdks` で SDK のバージョンを指定し、Renovate がそれを更新する。
