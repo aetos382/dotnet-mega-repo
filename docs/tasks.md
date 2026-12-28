@@ -69,7 +69,7 @@ SDK は、2 と 3 を待たずに、大文字のリポジトリに導入する�
 
 WPF、Windows Forms、WinUI 3、MAUI のアプリで SDK を使えるかの検証は、aetos382/msbuild-sdks#9 で扱う。着手の時期は決めていない。
 
-`Aetos.Build.Sdk` で、ライブラリのプロジェクトの `IsAotCompatible` を既定で `true` にする変更を、0.3.0 の公開より前に入れる（2026-12-28 にユーザーが希望）。対象の条件は、ユーザーの確認を待っている。2026-12-23 には、対応を確かめていないアセンブリにもトリミングできるという印が付くので既定値にしないと決めているため（[decisions.md](decisions.md) の「SBOM は付けず、IsAotCompatible は共通の既定値にしない」）、実装するときにこの決定も書き換える。netstandard2.0 のプロジェクトには付けられないので、net8.0 以降だけを対象にする。
+`Aetos.Build.Sdk` で、ライブラリのプロジェクトの `IsAotCompatible` を既定で `true` にする（[decisions.md](decisions.md) の「SBOM は付けず、IsAotCompatible はライブラリだけで既定にする」）。aetos382/msbuild-sdks#19 で、0.3.0 の公開より前に入れる。利用側で 0.3.0 に上げるときは、新しく対象になる PSAsync2、LearnAsync、RoslynTesting のライブラリで IL の警告が出ないかを確かめる。リフレクションを使う PSAsync2 では、`false` にすることになる見込みである。EventSourceToolkit、BlueBlaze、Logora では、Directory.Build.targets の同じ設定を消す。
 
 csharp-polyfills の trusted publishing を、msbuild-sdks と同じ形に直す（2026-12-28 にユーザーが希望）。着手の時期は決めていない。
 

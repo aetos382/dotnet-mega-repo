@@ -260,11 +260,11 @@ nuget.org に公開したパッケージは消せないので、直接 push せ�
 - ライブラリかどうかで切り替える案は採らない。テスト プロジェクトも複数の TFM を持つことがある（BlueBlaze の `LexiconGenerator.MSBuild.Tests` は `net481;net11.0`）。
 - TFM が複数あるかで切り替える案も採らない。TFM を 1 つから 2 つに増やすと暗黙の using が消え、コンパイル エラーになる。
 
-### SBOM は付けず、IsAotCompatible は共通の既定値にしない
+### SBOM は付けず、IsAotCompatible はライブラリだけで既定にする
 
 - `Microsoft.Sbom.Targets` と `GenerateSBOM` は、SDK で配らず、各リポジトリからも外す（2026-12-23 に決定）。BlueBlaze と LearnAsync では、SDK を導入するときに外す。
-- `Aetos.Build.Sdk` は、`IsAotCompatible` を既定で `true` にしない（2026-12-23 に決定）。`true` にすると、対応を確かめていなくても、アセンブリにトリミングできるという印が付くためである。対応するプロジェクトが自分で設定する。PSAsync2 に導入して、リフレクションを使うコードの IL2070 で気づいた。0.1.1 までは既定で `true` になる。
-- EventSourceToolkit と BlueBlaze では、`IsAotCompatible` を明示的に `true` にする（2026-12-23 に決定）。netstandard2.0 のプロジェクトには付けられないので、Directory.Build.targets で、net8.0 以降のプロジェクトだけを対象にする。
+- `Aetos.Build.Sdk` は、`OutputType` が `Library` で、TFM が net8.0 以降のプロジェクトだけで、`IsAotCompatible` を既定で `true` にする（2026-12-28 に決定。0.3.0 から）。トリミングと AOT のアナライザーが動き、対応していないコードの多くは警告で分かるので、対応できないプロジェクトが `false` を設定する。パッケージにしないライブラリも、パッケージから参照されることがあるので対象にする。2026-12-23 には、対応を確かめていないアセンブリにもトリミングできるという印が付くので既定値にしないと決めていたが、見直した。0.1.1 までは、実行ファイルとテストも含めて既定で `true` になる。
+- EventSourceToolkit、BlueBlaze、Logora の Directory.Build.targets は、net8.0 以降のすべてのプロジェクトで `IsAotCompatible` を `true` にしている。SDK を 0.3.0 に上げると、ライブラリの分は要らなくなる。消すと実行ファイル（BlueBlaze の CLI など）は対象から外れるので、要るものは csproj で設定する。
 
 ### Roslyn の更新は automerge せず、Renovate の設定は共有 preset に揃える
 
