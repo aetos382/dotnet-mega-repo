@@ -61,13 +61,10 @@ SDK は、2 と 3 を待たずに、大文字のリポジトリに導入する�
 2. 利用側のリポジトリのテストに、`using Microsoft.VisualStudio.TestTools.UnitTesting;` を先に足す。足さずに SDK を 0.2.0 に上げると、テストがコンパイル エラーになる。RoslynTesting、LearnAsync、EventSourceToolkit、PSAsync2、BlueBlaze の分はマージした（2026-12-28）。
 3. 利用側のリポジトリの `Aetos.Build.Sdk` を 0.2.0 に上げる。6 リポジトリとも終わった（2026-12-28）。自作の SDK なので、Renovate の待機期間を待たずに自分で上げてよい（2026-12-28 にユーザーが決定）。
 
-参照の起点になるプロジェクトで、NuGet のロックファイルを既定で有効にする（[decisions.md](decisions.md) の「NuGet のロックファイルは、参照の起点になるプロジェクトだけで使う」）。aetos382/msbuild-sdks#17 で、マージした（2026-12-28）。0.3.0 に入れた。nupkg に入る文章とメッセージを英語にした aetos382/msbuild-sdks#18（2026-12-28 にマージ）も、0.3.0 に入る。利用側では、SDK を上げた後に restore し、できたロックファイルをコミットする。csproj の `RestorePackagesWithLockFile` は消し、`MSTest.Sdk` を使うテストの `OutputType` も、`MSTest.Sdk` が `Exe` にするので消す（BlueBlaze に 7、PSAsync2 に 3、EventSourceToolkit に 2、agent-plugins に 1 プロジェクト）。参照されるだけのプロジェクトのロックファイル（PSAsync2 のアナライザー）も消す。
+`Aetos.Build.Sdk` 0.3.0 を公開した（2026-12-28）。利用側の 6 リポジトリを上げるプル リクエストは、マージ待ちである（aetos382/EventSourceToolkit#15、aetos382/PSAsync2#14、aetos382/RoslynTesting#16、aetos382/LearnAsync#12、aetos382/BlueBlaze#579、aetos382/Logora#28）。SDK の既定に任せられる設定も、同じプル リクエストで消した。残りは、次のとおりである。
 
-`Aetos.Build.Sdk` 0.3.0 は、GitHub のリリースを公開し、nuget.org にステージした（2026-12-28）。ユーザーが nuget.org で Promote したら、利用側の 6 リポジトリを 0.3.0 に上げる。ドラフトの nupkg を 6 リポジトリの複製で試して、次のことが分かっている。
-
-- どのリポジトリもビルドは成功する。PSAsync2、LearnAsync、RoslynTesting では、SDK のバージョンだけを上げると、CI の restore が NU1004 で失敗する。`IsAotCompatible` が `true` になると、.NET SDK が `Microsoft.NET.ILLink.Tasks` を暗黙に足し、すでにある `packages.lock.json` と食い違うためである。ロックファイルを作り直せば直る。
-- `Microsoft.NET.ILLink.Tasks` のバージョンは .NET SDK で決まる。[decisions.md](decisions.md) の「NuGet のロックファイルは、参照の起点になるプロジェクトだけで使う」に従うと、この 3 リポジトリも global.json の `rollForward` を `disable` にする。SDK の更新、ロックファイルの作り直しと同じプル リクエストで行う（2026-12-28 にユーザーが決定）。
-- 新しく出る AOT とトリミングの警告は、PSAsync2 の IL2070（`AsyncCmdletOverrides.cs`）だけである。
+- agent-plugins の `dev/roslyn-analyzer/` も 0.3.0 に上げ、`MSTest.Sdk` を使うテストの `OutputType` と、csproj の `RestorePackagesWithLockFile` を消す。
+- Logora にパッケージにするライブラリを最初に足すときは、global.json の `rollForward` を `disable` にする。ロックファイルに `Microsoft.NET.ILLink.Tasks` が入るためである。
 
 リリース ノートは、GitHub の自動生成の機能で作る（2026-12-28 に決定。決まりは dotfiles の `CLAUDE.common.md` の「リリース ノート」にある）。ResxSourceGenerator のワークフローは aetos382/ResxSourceGenerator#5 で直す（マージ待ち）。
 
@@ -76,8 +73,6 @@ SDK は、2 と 3 を待たずに、大文字のリポジトリに導入する�
 `.gitattributes` のロックファイルの行は、`*.lock.json` も `*-lock.json` も `-merge` に揃える。`*-lock.json` に `-text` が効いているリポジトリ（agent-plugins、devcontainer-features、Logora、dotfiles、renovate-presets）は、別の変更で触るときに合わせて直す。msbuild-sdks は aetos382/msbuild-sdks#17 で直した。
 
 WPF、Windows Forms、WinUI 3、MAUI のアプリで SDK を使えるかの検証は、aetos382/msbuild-sdks#9 で扱う。着手の時期は決めていない。
-
-`Aetos.Build.Sdk` で、ライブラリのプロジェクトの `IsAotCompatible` を既定で `true` にする（[decisions.md](decisions.md) の「SBOM は付けず、IsAotCompatible はライブラリだけで既定にする」）。aetos382/msbuild-sdks#19 で、マージした（2026-12-28）。0.3.0 で公開する。利用側で 0.3.0 に上げるときは、新しく対象になる PSAsync2、LearnAsync、RoslynTesting のライブラリで IL の警告が出ないかを確かめる。リフレクションを使う PSAsync2 では、`false` にすることになる見込みである。EventSourceToolkit、BlueBlaze、Logora では、Directory.Build.targets の同じ設定を消す。
 
 csharp-polyfills の trusted publishing を、msbuild-sdks と同じ形に直す（2026-12-28 にユーザーが希望）。着手の時期は決めていない。
 

@@ -252,7 +252,7 @@ nuget.org に公開したパッケージは消せないので、直接 push せ�
 
 `RestoreLockedMode` が `true` でも、ロックファイルがまだ無いプロジェクトの restore は失敗せず、ロックファイルが作られる（.NET SDK 11.0.101 で確認）。そのため、利用側が SDK を上げただけで CI が止まることはないが、ロックファイルをコミットするまでは固定されない。
 
-ロックファイルを使っても、global.json の `rollForward` は一律には `disable` にしない。`Microsoft.DotNet.ILCompiler` や `Microsoft.NET.ILLink.Tasks` のように、.NET SDK が暗黙に足し、バージョンも .NET SDK で決まるパッケージがロックファイルに入るリポジトリだけ `disable` にする（2026-12-28 に決定）。今は BlueBlaze だけである。`latestFeature` だと、Renovate が `version` の .NET SDK でロックファイルを作り、CI がそれより新しい .NET SDK で restore して、NU1004 で失敗する（aetos382/BlueBlaze#383 で起きた）。一律に `disable` にしないのは、この Codespace には .NET SDK が 1 つしか入っておらず、`global.json` のバージョンが少しでも違うリポジトリをビルドできなくなるためである。
+ロックファイルを使っても、global.json の `rollForward` は一律には `disable` にしない。`Microsoft.DotNet.ILCompiler` や `Microsoft.NET.ILLink.Tasks` のように、.NET SDK が暗黙に足し、バージョンも .NET SDK で決まるパッケージがロックファイルに入るリポジトリだけ `disable` にする（2026-12-28 に決定）。今は BlueBlaze と RoslynTesting である。`IsAotCompatible` が `true` で net8.0 以降のプロジェクトがロックファイルを持つと、`Microsoft.NET.ILLink.Tasks` が入る。`Aetos.Build.Sdk` 0.3.0 では、パッケージにするライブラリがこれに当てはまる。PSAsync2 は `IsAotCompatible` を `false` にし、LearnAsync のライブラリはロックファイルを持たないので、どちらも当てはまらない。`latestFeature` だと、Renovate が `version` の .NET SDK でロックファイルを作り、CI がそれより新しい .NET SDK で restore して、NU1004 で失敗する（aetos382/BlueBlaze#383 で起きた）。一律に `disable` にしないのは、この Codespace には .NET SDK が 1 つしか入っておらず、`global.json` のバージョンが少しでも違うリポジトリをビルドできなくなるためである。
 
 ### 暗黙の using は一律に無効にし、MSTest も例外にしない
 
@@ -266,7 +266,7 @@ nuget.org に公開したパッケージは消せないので、直接 push せ�
 
 - `Microsoft.Sbom.Targets` と `GenerateSBOM` は、SDK で配らず、各リポジトリからも外す（2026-12-23 に決定）。BlueBlaze と LearnAsync では、SDK を導入するときに外す。
 - `Aetos.Build.Sdk` は、`OutputType` が `Library` で、TFM が net8.0 以降のプロジェクトだけで、`IsAotCompatible` を既定で `true` にする（2026-12-28 に決定。0.3.0 から）。トリミングと AOT のアナライザーが動き、対応していないコードの多くは警告で分かるので、対応できないプロジェクトが `false` を設定する。パッケージにしないライブラリも、パッケージから参照されることがあるので対象にする。2026-12-23 には、対応を確かめていないアセンブリにもトリミングできるという印が付くので既定値にしないと決めていたが、見直した。0.1.1 までは、実行ファイルとテストも含めて既定で `true` になる。
-- EventSourceToolkit、BlueBlaze、Logora の Directory.Build.targets は、net8.0 以降のすべてのプロジェクトで `IsAotCompatible` を `true` にしている。SDK を 0.3.0 に上げると、ライブラリの分は要らなくなる。消すと実行ファイル（BlueBlaze の CLI など）は対象から外れるので、要るものは csproj で設定する。
+- PSAsync2 は、コマンドレットの型をリフレクションで調べていて IL2070 が出るので、csproj で `false` にする。EventSourceToolkit、BlueBlaze、Logora の Directory.Build.targets にあった同じ設定は、SDK を 0.3.0 に上げるときに消す。実行ファイルは対象から外れるが、BlueBlaze の CLI では `PublishAot` によって AOT とトリミングのアナライザーが動く。
 
 ### Roslyn の更新は automerge せず、Renovate の設定は共有 preset に揃える
 
