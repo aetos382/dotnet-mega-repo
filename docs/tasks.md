@@ -25,7 +25,7 @@ global.json を持つ 7 リポジトリ（大文字の 6 つと roslyn-skills）
 
 BlueBlaze の開いているプル リクエストの扱いは、次のとおりである（2026-12-28）。.NET SDK は、devcontainer と `global.json` の両方を 11.0.101 に上げた（aetos382/BlueBlaze#561、aetos382/BlueBlaze#400）。
 
-- aetos382/BlueBlaze#371（atproto の submodule）は、マージしない。atproto が `app.bsky` と `chat.bsky` の lexicon を bluesky-social/bsky に移したので、上げると `Client.Bluesky` の生成元が無くなる。`renovate.json` で automerge を有効にしているので、CI が通ると自動でマージされる。今は CI の失敗で止まっている。
+- aetos382/BlueBlaze#371（atproto の submodule）は、マージしない。atproto が `app.bsky` と `chat.bsky` の lexicon を bluesky-social/bsky に移したので、上げると `Client.Bluesky` の生成元が無くなる。`renovate.json` で automerge を有効にしているので、CI が通ると自動でマージされる。今は、LexiconGenerator が lexicon の新しい書式 `space-ref` に対応していないので、CI の失敗で止まっている。`space-ref` に対応する前か同時に、`app.bsky` と `chat.bsky` の取得元を bluesky-social/bsky に移す。先に対応だけを入れると、CI が通って、`Client.Bluesky` の生成元が無くなる更新が自動で入るおそれがある。
 - aetos382/BlueBlaze#548（Roslyn 5.13.0）は、Roslyn 5.13 以上を含む .NET SDK に上げるまでマージしない。
 - aetos382/BlueBlaze#297（TypeScript 7）は、typescript-eslint が TypeScript 6.1 以上に対応するまでマージしない。
 
