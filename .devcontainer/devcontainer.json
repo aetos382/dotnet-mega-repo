@@ -218,6 +218,17 @@
             "statuses": "read",
             "checks": "read"
           }
+        },
+        "aetos382/AsciiSharp": {
+          "permissions": {
+            "contents": "write",
+            "workflows": "write",
+            "issues": "write",
+            "pull_requests": "write",
+            "actions": "write",
+            "statuses": "read",
+            "checks": "read"
+          }
         }
       }
     }
