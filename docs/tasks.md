@@ -25,8 +25,6 @@ global.json を持つ 7 リポジトリ（大文字の 6 つと roslyn-skills）
 
 BlueBlaze の開いているプル リクエストの扱いは、次のとおりである（2026-12-28）。.NET SDK は、devcontainer と `global.json` の両方を 11.0.101 に上げた（aetos382/BlueBlaze#561、aetos382/BlueBlaze#400）。
 
-- aetos382/BlueBlaze#383（ロックファイルの更新）は、Renovate が作り直した後の CI を確かめる。失敗していたのは、Renovate が `global.json` の 11.0.100 に合わせて `Microsoft.DotNet.ILCompiler` の 10.0.15 を書き、CI が 11.0.101 で 10.0.16 を求めたためである。`global.json` を 11.0.101 に上げたので、作り直せば通る見込みである。
-- aetos382/BlueBlaze#508（CodeQL の ubuntu 26.04）はマージした。CodeQL は `main` でしか動かないので、`main` の CodeQL が通るかを確かめる。
 - aetos382/BlueBlaze#371（atproto の submodule）は、マージしない。atproto が `app.bsky` と `chat.bsky` の lexicon を bluesky-social/bsky に移したので、上げると `Client.Bluesky` の生成元が無くなる。`renovate.json` で automerge を有効にしているので、CI が通ると自動でマージされる。今は CI の失敗で止まっている。
 - aetos382/BlueBlaze#548（Roslyn 5.13.0）は、Roslyn 5.13 以上を含む .NET SDK に上げるまでマージしない。
 - aetos382/BlueBlaze#297（TypeScript 7）は、typescript-eslint が TypeScript 6.1 以上に対応するまでマージしない。
