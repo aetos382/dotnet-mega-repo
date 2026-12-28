@@ -69,6 +69,13 @@ SDK は、2 と 3 を待たずに、大文字のリポジトリに導入する�
 
 WPF、Windows Forms、WinUI 3、MAUI のアプリで SDK を使えるかの検証は、aetos382/msbuild-sdks#9 で扱う。着手の時期は決めていない。
 
+ライブラリのプロジェクトで、`IsAotCompatible` を `true` にすることを検討する（2026-12-28 にユーザーが希望）。2026-12-23 には、対応を確かめていないアセンブリにもトリミングできるという印が付くので、`Aetos.Build.Sdk` の既定値にはしないと決めている（[decisions.md](decisions.md) の「SBOM は付けず、IsAotCompatible は共通の既定値にしない」）。この決定を見直すかどうかも含めて検討する。netstandard2.0 のプロジェクトには付けられないので、net8.0 以降だけを対象にする。
+
+csharp-polyfills の trusted publishing を、msbuild-sdks と同じ形に直す（2026-12-28 にユーザーが希望）。着手の時期は決めていない。
+
+- environment を使わない。`publish.yml` の `environment: publish` を消し、nuget.org のポリシーの environment も空欄にする（ポリシーはユーザーが直す）。`NUGET_USER` が environment の secret なら読めなくなるので、msbuild-sdks と同じくユーザー名を直接書く。
+- `dotnet nuget push` で直接公開するのをやめ、`dotnet package stage push` でステージする。公開は、nuget.org で Promote して行う。
+
 気をつけること。
 
 - SDK は .NET SDK 10 でも動くようにする。devcontainer には .NET SDK 11 しか入っていないので、10 で確かめるときは、作業用ディレクトリに入れる。`curl -fsSL https://dot.net/v1/dotnet-install.sh -o <取得用のディレクトリ>/dotnet-install.sh` で取得し、`bash <取得用のディレクトリ>/dotnet-install.sh --channel 10.0 --install-dir <入れ先> --no-path` で入れる。使うときは、`DOTNET_ROOT` を入れ先にし、`PATH` の先頭に入れ先を足す。2026-12-22 には 10.0.405 が入った。
@@ -94,7 +101,7 @@ agent-plugins で残っていることは、次のとおりである。
 
 1. README（仕様）とプロジェクトの骨組みを作る。終わった（2026-12-28、aetos382/ResxSourceGenerator#1）。README では `Microsoft.CodeAnalysis.ResxSourceGenerator` に言及しない（2026-12-28 にユーザーが決定）。csproj の `RestorePackagesWithLockFile` は、`Aetos.Build.Sdk` を 0.3.0 に上げたら消す。
 2. ジェネレーターとテストを実装する。終わった（2026-12-28、aetos382/ResxSourceGenerator#2）。
-3. 0.1.0 を nuget.org に公開する。公開用のワークフローは aetos382/ResxSourceGenerator#3 で足す。マージした後、最初の公開の前に、ユーザーが nuget.org で trusted publishing のポリシーを作る（リポジトリは `aetos382/ResxSourceGenerator`、ワークフローは `publish.yml`、environment は空欄、権限はステージだけ）。手順は同リポジトリの README にある。リリース ノートは英語で書く。
+3. 0.1.0 を nuget.org に公開する。公開用のワークフローは aetos382/ResxSourceGenerator#3 で足した。2026-12-28 に、Release ワークフローを 0.1.0 で実行した。ドラフト リリースを公開する前に、ユーザーが nuget.org で trusted publishing のポリシーを作る（リポジトリは `aetos382/ResxSourceGenerator`、ワークフローは `publish.yml`、environment は空欄、権限はステージだけ）。手順は同リポジトリの README にある。リリース ノートは英語で書く。
 4. EventSourceToolkit、PSAsync2、RoslynTesting、Logora、BlueBlaze に 1 つずつ導入する。BlueBlaze では、`ResourcesRoslyn` を使っている 2 か所を書き換え、`EmitFormatMethods` を指定する。
 
 - agent-plugins の `add-diagnostic` スキルは、当面 `Microsoft.CodeAnalysis.ResxSourceGenerator` のままにし、自前のものは使わない（2026-12-25 にユーザーが決定）。
