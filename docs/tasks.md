@@ -51,7 +51,7 @@ SDK は、2 と 3 を待たずに、大文字のリポジトリに導入する�
 
 大文字の 6 リポジトリには、すべて導入が済んでいる（2026-12-24 に Logora に 0.1.3 を入れて終えた）。
 
-暗黙の using を一律に無効にする（[decisions.md](decisions.md) の「暗黙の using は一律に無効にし、MSTest も例外にしない」）。agent-plugins の分は aetos382/agent-plugins#91 のブランチで直した。残りは、次の順に進める。
+暗黙の using を一律に無効にする（[decisions.md](decisions.md) の「暗黙の using は一律に無効にし、MSTest も例外にしない」）。agent-plugins の分は aetos382/agent-plugins#91 で直した。残りは、次の順に進める。
 
 1. msbuild-sdks で、`Sdk.props` の `Microsoft.VisualStudio.TestTools.UnitTesting` を足す `ItemGroup` と、README の `MSTestImplicitUsings` の説明を消す。自身のテストの 3 ファイルに `using` を足す。新しいバージョンを公開する。
 2. 利用側のリポジトリで、SDK のバージョンを上げるときに、テストのファイルに `using Microsoft.VisualStudio.TestTools.UnitTesting;` を足す。足さずに上げると、テストがコンパイル エラーになる。先に足しておいてもよい。対象は、文字列の検索で数えたおおよその数で、PSAsync2 が 20、EventSourceToolkit が 16、BlueBlaze が 10、LearnAsync と RoslynTesting が 1 ファイルずつである。Renovate が SDK を上げるプル リクエストは、このために CI が失敗する。
@@ -71,7 +71,7 @@ WPF、Windows Forms、WinUI 3、MAUI のアプリで SDK を使えるかの検�
 
 1. roslyn-skills の中で、補助ツールを file-based app に戻し、テストと evals が通ることを確かめる。roslyn-skills の `feature/file-based-tool` ブランチにコミットした（2026-12-24。roslyn-skills ではプル リクエストにせず、このブランチを agent-plugins に直接取り込んだ）。単体テストと、evals のうちエージェントを動かさない部分（`check`、`list`、`new-run`、`grade`）は通った。evals は、その後 agent-plugins で `claude plugin eval` に置き換え、エージェントに実行させて、スキルありの 5 件がすべて合格した（2026-12-25）。
 2. roslyn-skills を agent-plugins に取り込む。agent-plugins の `feature/roslyn-analyzer` ブランチに、履歴ごと取り込んでコミットした（2026-12-24。aetos382/agent-plugins#91）。配布するものは `plugins/roslyn-analyzer/`、テスト、evals、.NET のビルド設定は `dev/roslyn-analyzer/` に置いた。履歴を残すため、プル リクエストは squash や rebase ではなくマージ コミットで取り込む。残っていることは、次のとおりである。
-   - aetos382/agent-plugins#91 は、`add-diagnostic` を理想の形だけに対応するように作り直した（[decisions.md](decisions.md)）。作り直しは push 済みで、その後にレビューをやり直した。レビューは、5 回の再レビューの後、2026-12-28 に終えた。指摘にはすべて対応して push してある。プル リクエストの説明も今の内容に合わせた。残っているのは、マージだけである。
+   - aetos382/agent-plugins#91 は、`add-diagnostic` を理想の形だけに対応するように作り直し（[decisions.md](decisions.md)）、レビューを終えて、2026-12-28 にマージ コミットで取り込んだ。
    - agent-plugins の dev container に .NET SDK を入れる。
    - agent-plugins の `dev/roslyn-analyzer/` に `Aetos.Build.Sdk` を導入する。aetos382/agent-plugins#91 の統合の後に、別のプル リクエストで行う（2026-12-28 に決定）。今の `.globalconfig` と `Directory.Build.props` は、SDK とほとんど同じ設定を自前で書いているので、無くせる見込みである。SDK のバージョンの書き方は、`.claude/rules/roslyn-analyzer.md` にある Renovate とロックファイルの制約（リポジトリの直下にない `global.json` の更新では、ロックファイルが作り直されない）に合うかを確かめて決める。
 3. roslyn-skills をアーカイブし、nuget.org の `Aetos.RoslynSkills.Tools` を非推奨にする。どちらもユーザーが手で行う。
