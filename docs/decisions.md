@@ -238,6 +238,8 @@ nuget.org に公開したパッケージは消せないので、直接 push せ�
 
 `RestoreLockedMode` が `true` でも、ロックファイルがまだ無いプロジェクトの restore は失敗せず、ロックファイルが作られる（.NET SDK 11.0.101 で確認）。そのため、利用側が SDK を上げただけで CI が止まることはないが、ロックファイルをコミットするまでは固定されない。
 
+ロックファイルを使っても、global.json の `rollForward` は一律には `disable` にしない。`Microsoft.DotNet.ILCompiler` や `Microsoft.NET.ILLink.Tasks` のように、.NET SDK が暗黙に足し、バージョンも .NET SDK で決まるパッケージがロックファイルに入るリポジトリだけ `disable` にする（2026-12-28 に決定）。今は BlueBlaze だけである。`latestFeature` だと、Renovate が `version` の .NET SDK でロックファイルを作り、CI がそれより新しい .NET SDK で restore して、NU1004 で失敗する（aetos382/BlueBlaze#383 で起きた）。一律に `disable` にしないのは、この Codespace には .NET SDK が 1 つしか入っておらず、`global.json` のバージョンが少しでも違うリポジトリをビルドできなくなるためである。
+
 ### 暗黙の using は一律に無効にし、MSTest も例外にしない
 
 2026-12-28 に決定した。`Aetos.Build.Sdk` は、どのプロジェクトでも `ImplicitUsings` を `disable` にする。`MSTest.Sdk` を使うプロジェクトに `Microsoft.VisualStudio.TestTools.UnitTesting` を暗黙の using として足すのをやめ、テストのファイルにも `using` を明示する。0.1.3 までは足している。
