@@ -46,8 +46,8 @@ BlueBlaze の開いているプル リクエストの扱いは、次のとおり
    1. EventSourceToolkit、LearnAsync、RoslynTesting で、Renovate が動き始めた（2026-12-24 に確認）。Roslyn を 5.13.0 に上げるプル リクエスト（aetos382/EventSourceToolkit#8、aetos382/RoslynTesting#9）は、Roslyn 5.13 以上を含む .NET SDK に上げるまでマージしない（[decisions.md](decisions.md) の「Roslyn の更新は automerge せず、Renovate の設定は共有 preset に揃える」）。
    2. ロックファイルの検査をやめ、Actions のポリシーで守る（[decisions.md](decisions.md) の「ロックファイルでの固定は、CI の検査ではなく Actions のポリシーで守る」）。
       - 検査のジョブ、pre-commit hook、`verify-actions-lock` action は、どのリポジトリからも消した（2026-12-24）。action の `v1.4.0` と `v1.5.0` のタグは残してある。ワークスペースの外の textlint-asciidoc と aetos.blog には、同じ pre-commit hook が残っている。
-      - ポリシーを各リポジトリに確実に適用する仕組みは、後の課題である。safe-settings のようなものを自作することを想定している（ユーザーの案）。それまで、ポリシーは有効になっていない。
-      - ポリシーは、ユーザーが手元から `POST /repos/{owner}/{repo}/actions/policies` で追加する。この Codespace のトークンには権限がなく、読み取りも 403 になる（2026-12-24 に確認）。`~ALL` が CodeQL の default setup、Dependabot、Copilot のレビューも止めるかはドキュメントに書かれていないので、agent-plugins だけで先に試す。BlueBlaze は `build-failure-analysis.lock.yml` を `exclude` に入れる。
+      - ポリシーを各リポジトリに確実に適用する仕組みは、後の課題である。safe-settings のようなものを自作することを想定している（ユーザーの案）。今は、ユーザーがリポジトリごとに手で有効にしている。BlueBlaze では有効になっている。ほかのリポジトリの状態は、この Codespace のトークンでは読めない。
+      - ポリシーは、ユーザーが手元から `POST /repos/{owner}/{repo}/actions/policies` で追加する。この Codespace のトークンには権限がなく、読み取りも 403 になる（2026-12-24 に確認）。`~ALL` が CodeQL の default setup、Dependabot、Copilot のレビューも止めるかはドキュメントに書かれていないので、agent-plugins だけで先に試す。BlueBlaze は `build-failure-analysis.lock.yml` を `exclude` に入れる。入れずに有効にしたので、「ビルド失敗診断」ワークフローが 2026-12-24 から起動に失敗していた。2026-12-28 にユーザーがポリシーを更新したが、起動するようになったかの確認は後回しにした。起動しても、`copilot_harness.cjs` が見つからない問題（aetos382/BlueBlaze#538、aetos382/BlueBlaze#556）が残っているかもしれない。
       - csharp-polyfills、roslyn-skills、Logora にもロックファイルを足した（2026-12-24）。これで、このワークスペースのどのリポジトリにもポリシーを追加できる。
    3. BlueBlaze で action を更新する Renovate のプル リクエストが出たら、`build-failure-analysis.lock.yml` まで書き換えていないかを確かめる。`gh actions-lock` を引数なしで実行すると、`gh aw` が生成したこのファイルの `uses` もタグに書き換わるためである。
 
@@ -76,8 +76,8 @@ WPF、Windows Forms、WinUI 3、MAUI のアプリで SDK を使えるかの検�
 
 agent-plugins で残っていることは、次のとおりである。
 
-- agent-plugins の dev container に .NET SDK を入れる。
-- agent-plugins の `dev/roslyn-analyzer/` に `Aetos.Build.Sdk` を導入する。aetos382/agent-plugins#91 の統合の後に、別のプル リクエストで行う（2026-12-28 に決定）。今の `.globalconfig` と `Directory.Build.props` は、SDK とほとんど同じ設定を自前で書いているので、無くせる見込みである。SDK のバージョンの書き方は、`.claude/rules/roslyn-analyzer.md` にある Renovate とロックファイルの制約（リポジトリの直下にない `global.json` の更新では、ロックファイルが作り直されない）に合うかを確かめて決める。
+- agent-plugins の dev container に .NET SDK を入れる。`feature/devcontainer-dotnet-sdk` ブランチ（手元だけ）にコミットした（2026-12-28）。
+- agent-plugins の `dev/roslyn-analyzer/` に `Aetos.Build.Sdk` 0.2.0 を導入する。`feature/roslyn-analyzer-aetos-build-sdk` ブランチ（手元だけ）にコミットした（2026-12-28）。SDK のバージョンは `global.json` ではなく `Directory.Build.props` の `<Sdk Name="..." Version="..." />` に書いた。Renovate は、直下にない `global.json` の更新ではロックファイルを作り直さないが、`Directory.Build.props` の更新では、その下のプロジェクトのものを作り直すためである（Renovate のソースで確認）。
 
 次は、アナライザーをチェックするアナライザー（MetaAnalyzer。`Microsoft.CodeAnalysis.Analyzers` を補うもの）を作る。検査の候補は agent-plugins の `dev/roslyn-analyzer/TODO.md` にある。診断を足すのに `add-diagnostic` スキルを使い、スキルの確認も兼ねる。人間が手で書いた ID の間違いなど、アナライザーで見つけられるものは MetaAnalyzer に任せ、補助ツールの検査には足さない（2026-12-25 に決定）。
 
