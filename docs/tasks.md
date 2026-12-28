@@ -92,7 +92,9 @@ agent-plugins で残っていることは、次のとおりである。
 
 方針は [decisions.md](decisions.md) の「自前の ResxSourceGenerator は、Microsoft 版の仕様に合わせて新しく書く」にある。次の順に進める。
 
-1. README（仕様）とプロジェクトの骨組みを作る。作ったものは、まだ push していない。古い Codespace のトークンに書き込みの権限が無かったためである（2026-12-28）。artifact `714cfe28-d6ae-4358-ae08-d0a6fa31027c` の `changes.patch` に置いてある。Codespace を作り直したら、`read_file` で取り出し、`repos/ResxSourceGenerator` の `main` に `git am` で入れて push する。リポジトリが空なので、この最初のコミットだけは `main` に直接入れる。push したら、artifact を消してよいかをユーザーに確かめる。README の仕様は、ユーザーの確認がまだ済んでいない。確認が済むまで 2 に進まない。csproj の `RestorePackagesWithLockFile` は、`Aetos.Build.Sdk` を 0.3.0 に上げたら消す。
+1. README（仕様）とプロジェクトの骨組みを作る。`main` に push し、CI も通った（2026-12-28）。以後の変更は、トピック ブランチとプル リクエストで進める。README の仕様は、ユーザーの確認がまだ済んでいない。確認が済むまで 2 に進まない。csproj の `RestorePackagesWithLockFile` は、`Aetos.Build.Sdk` を 0.3.0 に上げたら消す。受け渡しに使った artifact `714cfe28-d6ae-4358-ae08-d0a6fa31027c` は、消してよいかをユーザーに確かめてから消す。README を Microsoft 版（5.0.0-1.25277.114）の実際の出力と比べて、次のことが分かった（2026-12-28）。README をどう直すかは、ユーザーの確認を待っている。
+   - README と動作が違う：Microsoft 版は `Link` を見ない（プロジェクトの外のファイルでは、コンパイルできないコードになる）。`{0:N2}` のような書式指定つきの引数を数えない。
+   - README に書いていない：`{{0}}` のようにエスケープした波かっこの扱い（Microsoft 版は引数として数える）、番号が飛んだ引数の扱い（`{1}` だけなら、Microsoft 版は引数を 1 つしか渡さず、呼ぶと書式のエラーになる）、`Format<名前>` メソッドのアクセシビリティ（Microsoft 版は `Public` でも `internal`）、`ResourceManager` のような、生成するメンバーと同じ名前のリソースの扱い（Microsoft 版は CS0102 になる）、`LogicalName` を設定したファイルの扱い。
 2. ジェネレーターとテストを実装する。
 3. 0.1.0 を nuget.org に公開する。
 4. EventSourceToolkit、PSAsync2、RoslynTesting、Logora、BlueBlaze に 1 つずつ導入する。BlueBlaze では、`ResourcesRoslyn` を使っている 2 か所を書き換え、`EmitFormatMethods` を指定する。
