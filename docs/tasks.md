@@ -61,10 +61,9 @@ SDK は、2 と 3 を待たずに、大文字のリポジトリに導入する�
 2. 利用側のリポジトリのテストに、`using Microsoft.VisualStudio.TestTools.UnitTesting;` を先に足す。足さずに SDK を 0.2.0 に上げると、テストがコンパイル エラーになる。RoslynTesting、LearnAsync、EventSourceToolkit、PSAsync2、BlueBlaze の分はマージした（2026-12-28）。
 3. 利用側のリポジトリの `Aetos.Build.Sdk` を 0.2.0 に上げる。6 リポジトリとも終わった（2026-12-28）。自作の SDK なので、Renovate の待機期間を待たずに自分で上げてよい（2026-12-28 にユーザーが決定）。
 
-`Aetos.Build.Sdk` 0.3.0 を公開した（2026-12-28）。大文字の 6 リポジトリを上げるプル リクエストは、マージした（2026-12-28）。SDK の既定に任せられる設定も、同じプル リクエストで消した。残りは、次のとおりである。
+`Aetos.Build.Sdk` 0.3.0 を公開した（2026-12-28）。大文字の 6 リポジトリ、ResxSourceGenerator、agent-plugins の `dev/roslyn-analyzer/` は、0.3.0 に上げた（2026-12-29）。SDK の既定に任せられる設定も、同じプル リクエストで消した。残りは、次のとおりである。
 
-- ResxSourceGenerator（aetos382/ResxSourceGenerator#6）と、agent-plugins の `dev/roslyn-analyzer/`（aetos382/agent-plugins#99）を 0.3.0 に上げるプル リクエストをマージする。
-- agent-plugins の `dotnet-repo` プラグインの setup スキルは、対応する `Aetos.Build.Sdk` を 0.1.2 以上 0.2.0 未満としている。0.3.0 に対応させる。
+- agent-plugins の `dotnet-repo` プラグインを 0.3.0 に対応させる aetos382/agent-plugins#101 をマージする。
 - Logora にパッケージにするライブラリを最初に足すときは、global.json の `rollForward` を `disable` にする。ロックファイルに `Microsoft.NET.ILLink.Tasks` が入るためである。
 
 リリース ノートは、GitHub の自動生成の機能で作る（2026-12-28 に決定。決まりは dotfiles の `CLAUDE.common.md` の「リリース ノート」にある）。ResxSourceGenerator のワークフローは aetos382/ResxSourceGenerator#5 で直した。
