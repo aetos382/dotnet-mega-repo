@@ -63,7 +63,6 @@ SDK は、2 と 3 を待たずに、大文字のリポジトリに導入する�
 
 `Aetos.Build.Sdk` 0.3.0 を公開した（2026-12-28）。大文字の 6 リポジトリ、ResxSourceGenerator、agent-plugins の `dev/roslyn-analyzer/` は、0.3.0 に上げた（2026-12-29）。SDK の既定に任せられる設定も、同じプル リクエストで消した。残りは、次のとおりである。
 
-- agent-plugins の `dotnet-repo` プラグインを 0.3.0 に対応させる aetos382/agent-plugins#101 をマージする。
 - Logora にパッケージにするライブラリを最初に足すときは、global.json の `rollForward` を `disable` にする。ロックファイルに `Microsoft.NET.ILLink.Tasks` が入るためである。
 
 リリース ノートは、GitHub の自動生成の機能で作る（2026-12-28 に決定。決まりは dotfiles の `CLAUDE.common.md` の「リリース ノート」にある）。ResxSourceGenerator のワークフローは aetos382/ResxSourceGenerator#5 で直した。
