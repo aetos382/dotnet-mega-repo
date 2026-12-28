@@ -53,7 +53,7 @@ SDK は、2 と 3 を待たずに、大文字のリポジトリに導入する�
 
 暗黙の using を一律に無効にする（[decisions.md](decisions.md) の「暗黙の using は一律に無効にし、MSTest も例外にしない」）。agent-plugins の分は aetos382/agent-plugins#91 で直した。残りは、次の順に進める。
 
-1. msbuild-sdks で、`Sdk.props` の `Microsoft.VisualStudio.TestTools.UnitTesting` を足す `ItemGroup` と、README の `MSTestImplicitUsings` の説明を消した（aetos382/msbuild-sdks#16、2026-12-28 に作成）。マージしたら、0.2.0 として公開する。SDK が読むプロパティを減らすので、マイナー バージョンを上げる。
+1. msbuild-sdks で、`Sdk.props` の `Microsoft.VisualStudio.TestTools.UnitTesting` を足す `ItemGroup` と、README の `MSTestImplicitUsings` の説明を消した（aetos382/msbuild-sdks#16、2026-12-28 にマージ）。0.2.0 として公開する。SDK が読むプロパティを減らすので、マイナー バージョンを上げる。
 2. 利用側のリポジトリで、SDK のバージョンを上げるときに、テストのファイルに `using Microsoft.VisualStudio.TestTools.UnitTesting;` を足す。足さずに上げると、テストがコンパイル エラーになる。先に足しておいてもよい。対象は、文字列の検索で数えたおおよその数で、PSAsync2 が 20、EventSourceToolkit が 16、BlueBlaze が 10、LearnAsync と RoslynTesting が 1 ファイルずつである。Renovate が SDK を上げるプル リクエストは、このために CI が失敗する。
 
 リポジトリのテキスト ファイルの改行を LF に統一することを、ツールで支援する（2026-12-28 に決定）。どういう形で実装するかは決めていない。今は、多くのリポジトリが `.gitattributes` の `* text=auto eol=lf` と `.editorconfig` の `end_of_line = lf` で揃えている。csharp-polyfills、MetaAnalyzers、ResxSourceGenerator には `.gitattributes` が無く、csharp-polyfills には CRLF で登録されたファイルが 2 つある（2026-12-28 に確認）。
