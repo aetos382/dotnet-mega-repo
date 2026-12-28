@@ -61,7 +61,7 @@ SDK は、2 と 3 を待たずに、大文字のリポジトリに導入する�
 2. 利用側のリポジトリのテストに、`using Microsoft.VisualStudio.TestTools.UnitTesting;` を先に足す。足さずに SDK を 0.2.0 に上げると、テストがコンパイル エラーになる。RoslynTesting、LearnAsync、EventSourceToolkit、PSAsync2、BlueBlaze の分はマージした（2026-12-28）。
 3. 利用側のリポジトリの `Aetos.Build.Sdk` を 0.2.0 に上げる。Renovate が、公開から 3 日待って（2026-12-31 頃）プル リクエストを作り、CI が通れば自動でマージする。Logora も含めて、6 リポジトリとも上がったかを確かめる。
 
-参照の起点になるプロジェクトで、NuGet のロックファイルを既定で有効にする（[decisions.md](decisions.md) の「NuGet のロックファイルは、参照の起点になるプロジェクトだけで使う」）。aetos382/msbuild-sdks#17 で、マージした（2026-12-28）。次のマイナー バージョン（0.3.0）で公開する。公開は、利用側の 6 リポジトリが 0.2.0 に上がった後にする。nupkg に入る文章とメッセージを英語にした aetos382/msbuild-sdks#18（2026-12-28 にマージ）も、0.3.0 に入る。msbuild-sdks の Release ワークフローは `--generate-notes` で日本語のリリース ノートを作るので、公開する前に英語に書き直す。利用側では、SDK を上げた後に restore し、できたロックファイルをコミットする。csproj の `RestorePackagesWithLockFile` は消し、`MSTest.Sdk` を使うテストの `OutputType` も、`MSTest.Sdk` が `Exe` にするので消す（BlueBlaze に 8、PSAsync2 に 3、EventSourceToolkit に 2、agent-plugins に 1 プロジェクト）。参照されるだけのプロジェクトのロックファイル（PSAsync2 のアナライザー）も消す。
+参照の起点になるプロジェクトで、NuGet のロックファイルを既定で有効にする（[decisions.md](decisions.md) の「NuGet のロックファイルは、参照の起点になるプロジェクトだけで使う」）。aetos382/msbuild-sdks#17 で、マージした（2026-12-28）。次のマイナー バージョン（0.3.0）で公開する。公開は、利用側の 6 リポジトリが 0.2.0 に上がった後にする。nupkg に入る文章とメッセージを英語にした aetos382/msbuild-sdks#18（2026-12-28 にマージ）も、0.3.0 に入る。msbuild-sdks の Release ワークフローは `--generate-notes` で日本語のリリース ノートを作るので、公開する前に英語に書き直す。利用側では、SDK を上げた後に restore し、できたロックファイルをコミットする。csproj の `RestorePackagesWithLockFile` は消し、`MSTest.Sdk` を使うテストの `OutputType` も、`MSTest.Sdk` が `Exe` にするので消す（BlueBlaze に 7、PSAsync2 に 3、EventSourceToolkit に 2、agent-plugins に 1 プロジェクト）。参照されるだけのプロジェクトのロックファイル（PSAsync2 のアナライザー）も消す。
 
 リポジトリのテキスト ファイルの改行を LF に統一することを、ツールで支援する（2026-12-28 に決定）。どういう形で実装するかは決めていない。今は、多くのリポジトリが `.gitattributes` の `* text=auto eol=lf` と `.editorconfig` の `end_of_line = lf` で揃えている。csharp-polyfills、MetaAnalyzers、ResxSourceGenerator には `.gitattributes` が無く、csharp-polyfills には CRLF で登録されたファイルが 2 つある（2026-12-28 に確認）。
 
@@ -95,14 +95,7 @@ agent-plugins で残っていることは、次のとおりである。
 
 ## 4. 自前の ResxSourceGenerator
 
-`Microsoft.CodeAnalysis.ResxSourceGenerator` は 1 年以上更新がなく、正式版が出る気配もないので、自前のソース ジェネレーターに移す（2026-12-25 にユーザーが決定）。リポジトリは `repos/ResxSourceGenerator`（aetos382/ResxSourceGenerator）である。
+`Aetos.ResxSourceGenerator` 0.1.0 を公開し、大文字のリポジトリへの導入も終えた（2026-12-28）。方針は [decisions.md](decisions.md) の「自前の ResxSourceGenerator は、Microsoft 版の仕様に合わせて新しく書く」にある。残りは、次のとおりである。着手の時期は決めていない。
 
-方針は [decisions.md](decisions.md) の「自前の ResxSourceGenerator は、Microsoft 版の仕様に合わせて新しく書く」にある。次の順に進める。
-
-1. README（仕様）とプロジェクトの骨組みを作る。終わった（2026-12-28、aetos382/ResxSourceGenerator#1）。README では `Microsoft.CodeAnalysis.ResxSourceGenerator` に言及しない（2026-12-28 にユーザーが決定）。csproj の `RestorePackagesWithLockFile` は、`Aetos.Build.Sdk` を 0.3.0 に上げたら消す。
-2. ジェネレーターとテストを実装する。終わった（2026-12-28、aetos382/ResxSourceGenerator#2）。
-3. 0.1.0 を nuget.org に公開する。終わった（2026-12-28）。生成するフィールドの名前の修正（aetos382/ResxSourceGenerator#4、2026-12-28 にマージ）は 0.1.0 に入っていないので、次のバージョンで公開する。
-4. EventSourceToolkit、PSAsync2、RoslynTesting、Logora、BlueBlaze に 1 つずつ導入する。BlueBlaze では、`ResourcesRoslyn` を使っている 2 か所を書き換え、`EmitFormatMethods` を指定する。EventSourceToolkit は終わった（2026-12-28、aetos382/EventSourceToolkit#13）。PSAsync2 も終わった（2026-12-28、aetos382/PSAsync2#12）。RoslynTesting も終わった（2026-12-28、aetos382/RoslynTesting#14）。Logora も終わった（2026-12-28、aetos382/Logora#26）。BlueBlaze も終わった（2026-12-28、aetos382/BlueBlaze#574）。これですべてのリポジトリへの導入が終わった。残りは、使われなくなった BlueBlaze の `Generators/ResxSourceGenerator` を消す aetos382/BlueBlaze#576（2026-12-28 に作成、マージ待ち）である。消すことはユーザーが決定した。
-
-- agent-plugins の `add-diagnostic` スキルは、当面 `Microsoft.CodeAnalysis.ResxSourceGenerator` のままにし、自前のものは使わない（2026-12-25 にユーザーが決定）。
-- `Microsoft.CodeAnalysis.ResxSourceGenerator` を使っていた EventSourceToolkit、Logora、PSAsync2、RoslynTesting は、すべて移した（2026-12-28）。
+- 次のバージョンを公開する。生成するフィールドの名前の修正（aetos382/ResxSourceGenerator#4）が、0.1.0 に入っていない。
+- ResxSourceGenerator の `Aetos.Build.Sdk` を 0.3.0 に上げたら、csproj の `RestorePackagesWithLockFile` を消す。

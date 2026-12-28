@@ -139,6 +139,8 @@ file-based app は、プラグインが利用側のリポジトリの中に置�
 
 - BlueBlaze の `Generators/ResxSourceGenerator` は出発点にしない。フォルダーと `ClassName` を見ない、カルチャつきの resx を除かない、`{0}` を含む文字列のプロパティが `private` になる、という違いがあり、EventSourceToolkit と PSAsync2 ではそのまま使えない。直すと大半を書き換えることになる。
 - Microsoft 版のソース（MIT ライセンス）も移さない。VB への対応と、Roslyn の内部のヘルパーへの依存が付いてくるためである。
+- BlueBlaze の `Generators/ResxSourceGenerator` は、`Aetos.ResxSourceGenerator` に置き換えて消した（2026-12-28 に決定、aetos382/BlueBlaze#576）。役割の重なる 2 つを保守しないためである。`BlueBlaze.ResxSourceGenerator` のパッケージは、次のリリースから作られない。
+- README では `Microsoft.CodeAnalysis.ResxSourceGenerator` に言及しない（2026-12-28 に決定）。
 - 次の機能は、6 つの利用側のリポジトリで使われていないので入れない：VB、`AsConstants`、`IncludeDefaultValues`、`OmitGetResourceString`、`NoWarn`。
 - `LocalizableResourceString` を返す `GetLocalizableResourceString` メソッドを、メタデータで指定したときに生成する。EventSourceToolkit と RoslynTesting が、同じものを手で書いているためである。
 
