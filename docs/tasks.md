@@ -92,7 +92,7 @@ agent-plugins で残っていることは、次のとおりである。
 
 方針は [decisions.md](decisions.md) の「自前の ResxSourceGenerator は、Microsoft 版の仕様に合わせて新しく書く」にある。次の順に進める。
 
-1. README（仕様）とプロジェクトの骨組みを作る。最初のコミットとして `main` に push した（2026-12-28）。csproj の `RestorePackagesWithLockFile` は、`Aetos.Build.Sdk` を 0.3.0 に上げたら消す。
+1. README（仕様）とプロジェクトの骨組みを作る。まだ push できていない。この Codespace のトークンに書き込みの権限が無く、403 になる（2026-12-28）。csproj の `RestorePackagesWithLockFile` は、`Aetos.Build.Sdk` を 0.3.0 に上げたら消す。
 2. ジェネレーターとテストを実装する。
 3. 0.1.0 を nuget.org に公開する。
 4. EventSourceToolkit、PSAsync2、RoslynTesting、Logora、BlueBlaze に 1 つずつ導入する。BlueBlaze では、`ResourcesRoslyn` を使っている 2 か所を書き換え、`EmitFormatMethods` を指定する。
