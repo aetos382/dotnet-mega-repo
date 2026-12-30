@@ -23,7 +23,7 @@
 
 global.json を持つ 7 リポジトリ（大文字の 6 つと roslyn-skills）は、2026-12-22 に `"version": "11.0.100"`、`"rollForward": "latestFeature"` に揃え、テスト プロジェクトを net11.0 にした（[decisions.md](decisions.md) の「テスト プロジェクトは net11.0 にし、配布するライブラリは net10.0 のサポートを残す」）。この Codespace で、どのリポジトリもビルドとプロパティの評価ができる。
 
-BlueBlaze の開いているプル リクエストの扱いは、次のとおりである（2026-12-28）。.NET SDK は、devcontainer と `global.json` の両方を 11.0.101 に上げた（aetos382/BlueBlaze#561、aetos382/BlueBlaze#400）。`rollForward` を `disable` にする aetos382/BlueBlaze#573 は、マージした。後回しにしているのは、「ビルド失敗診断」のワークフローが、Actions のポリシーを直した後に起動するかの確認と、その失敗の報告（aetos382/BlueBlaze#538、aetos382/BlueBlaze#556）にある `copilot_harness.cjs` が見つからない問題の調査である。
+BlueBlaze の開いているプル リクエストの扱いは、次のとおりである（2026-12-28）。.NET SDK は、devcontainer と `global.json` の両方を 11.0.101 に上げた（aetos382/BlueBlaze#561、aetos382/BlueBlaze#400）。`rollForward` を `disable` にする aetos382/BlueBlaze#573 は、マージした。「ビルド失敗診断」のワークフローは、Actions のポリシーを直した後、起動するようになった（2026-12-30 に確認）。ただし、起動した人の権限を確かめる `pre_activation` ジョブで止まり、診断のジョブ（`agent`）は skipped になる。後回しにしているのは、この権限の確認で止まる問題と、失敗の報告（aetos382/BlueBlaze#538、aetos382/BlueBlaze#556）にある `copilot_harness.cjs` が見つからない問題の調査である。診断のジョブまで進まないので、後者が直っているかは分かっていない。
 
 - aetos382/BlueBlaze#371（atproto の submodule）は、マージしない。atproto が `app.bsky` と `chat.bsky` の lexicon を bluesky-social/bsky に移したので、上げると `Client.Bluesky` の生成元が無くなる。`renovate.json` で automerge を有効にしているので、CI が通ると自動でマージされる。今は、LexiconGenerator が lexicon の新しい書式 `space-ref` に対応していないので、CI の失敗で止まっている。`space-ref` に対応する前か同時に、`app.bsky` と `chat.bsky` の取得元を bluesky-social/bsky に移す。先に対応だけを入れると、CI が通って、`Client.Bluesky` の生成元が無くなる更新が自動で入るおそれがある。
 - aetos382/BlueBlaze#548（Roslyn 5.13.0）は、Roslyn 5.13 以上を含む .NET SDK に上げるまでマージしない。
@@ -31,7 +31,7 @@ BlueBlaze の開いているプル リクエストの扱いは、次のとおり
 
 ### ビルドとテストの手順で気をつけること
 
-- BlueBlaze のビルドには、submodule（`submodules/atproto`）と LexiconGenerator の CLI が要る。submodule は `.devcontainer/post-create.sh` が取得する。CLI は、CI と同じく `dotnet publish Generators/LexiconGenerator/Cli/LexiconGenerator.Cli.csproj -o <ディレクトリ>` で作り、`-p:BlueBlazeGeneratorCliExe=<ディレクトリ>/BlueBlaze.LexiconGenerator.Cli` で渡す。テストは、.NET Framework のテスト プロジェクトを含むので、`--framework net11.0` で流す。
+- BlueBlaze のビルドには、submodule（`submodules/atproto`）と LexiconGenerator の CLI が要る。submodule は `.devcontainer/post-create.sh` が取得する。CLI は、CI と同じく `dotnet publish Generators/LexiconGenerator/Cli/LexiconGenerator.Cli.csproj -o <ディレクトリ>` で作り、`-p:BlueBlazeGeneratorCliExe=<ディレクトリ>/BlueBlaze.LexiconGenerator.Cli` で渡す。渡さずに `dotnet build` だけを実行すると、CLI の実行ファイルが無いというエラーか、終了コード 150（.NET 10 のランタイムが無い）で失敗する。テストは、.NET Framework のテスト プロジェクトを含むので、`--framework net11.0` で流す。
 - Logora には、まだプロジェクトがない。ビルドとテストは `bash eng/*.sh` を通す（テスト プロジェクトがないと `dotnet test` が落ちるため、直接呼ばない）。
 - SDK 11 の `dotnet test` は、`--results-directory` を指定しないと、`UseArtifactsOutput` のリポジトリでは `artifacts/test/` の下に結果を出力する。`--results-directory` は `dotnet test` 自身のオプションとして渡す。`--` のあとにも書くと、テストの実行ファイルに 2 回渡って、終了コード 5 で終わる。
 - EventSourceToolkit の `Test1.TestMethod1`（GeneratedEventListener.Tests）は、`EventListenerEmitter` が未実装で失敗するので、`[Ignore]` で一時的に無効にしてある。
@@ -40,14 +40,14 @@ BlueBlaze の開いているプル リクエストの扱いは、次のとおり
 
 1 で決めたものを、依存される側から順に実装する。
 
-1. msbuild-sdks の MSBuild SDK。`Aetos.Build.Sdk` を nuget.org で公開している（最新は、2026-12-24 に公開した 0.1.3）。直すところが見つかったら、新しいバージョンを出す。
+1. msbuild-sdks の MSBuild SDK。`Aetos.Build.Sdk` を nuget.org で公開している（最新は、2026-12-28 に公開した 0.3.0）。直すところが見つかったら、新しいバージョンを出す。
 2. agent-plugins の .NET 固有のプラグイン。パッケージで配れないファイルを配る skill を持つ。`dotnet-repo` として、agent-plugins の `plugins/dotnet-repo/` に実装した（2026-12-23、aetos382/agent-plugins#87）。2026-12-24 までに、RoslynTesting、BlueBlaze、EventSourceToolkit、LearnAsync、PSAsync2、Logora への適用が済んだ。Renovate の GitHub App は、CI の無いリポジトリでは、CI ができてから入れる。
 3. aetos382/actions の .NET の CI の composite action。`dotnet-test` として、v1.3.0 で公開した（2026-12-24）。PSAsync2 と BlueBlaze の CI を置き換え、CI の無かった EventSourceToolkit、LearnAsync、RoslynTesting に CI を足した。どれも SDK は 0.1.3 に上げた。残りは、次のとおりである。
    1. EventSourceToolkit、LearnAsync、RoslynTesting で、Renovate が動き始めた（2026-12-24 に確認）。Roslyn を 5.13.0 に上げるプル リクエスト（aetos382/EventSourceToolkit#8、aetos382/RoslynTesting#9）は、Roslyn 5.13 以上を含む .NET SDK に上げるまでマージしない（[decisions.md](decisions.md) の「Roslyn の更新は automerge せず、Renovate の設定は共有 preset に揃える」）。
    2. ロックファイルの検査をやめ、Actions のポリシーで守る（[decisions.md](decisions.md) の「ロックファイルでの固定は、CI の検査ではなく Actions のポリシーで守る」）。
       - 検査のジョブ、pre-commit hook、`verify-actions-lock` action は、どのリポジトリからも消した（2026-12-24）。action の `v1.4.0` と `v1.5.0` のタグは残してある。ワークスペースの外の textlint-asciidoc と aetos.blog には、同じ pre-commit hook が残っている。
       - ポリシーを各リポジトリに確実に適用する仕組みは、後の課題である。safe-settings のようなものを自作することを想定している（ユーザーの案）。今は、ユーザーがリポジトリごとに手で有効にしている。BlueBlaze では有効になっている。ほかのリポジトリの状態は、この Codespace のトークンでは読めない。
-      - ポリシーは、ユーザーが手元から `POST /repos/{owner}/{repo}/actions/policies` で追加する。この Codespace のトークンには権限がなく、読み取りも 403 になる（2026-12-24 に確認）。`~ALL` が CodeQL の default setup、Dependabot、Copilot のレビューも止めるかはドキュメントに書かれていないので、agent-plugins だけで先に試す。BlueBlaze は `build-failure-analysis.lock.yml` を `exclude` に入れる。入れずに有効にしたので、「ビルド失敗診断」ワークフローが 2026-12-24 から起動に失敗していた。2026-12-28 にユーザーがポリシーを更新したが、起動するようになったかの確認は後回しにした。起動しても、`copilot_harness.cjs` が見つからない問題（aetos382/BlueBlaze#538、aetos382/BlueBlaze#556）が残っているかもしれない。
+      - ポリシーは、ユーザーが手元から `POST /repos/{owner}/{repo}/actions/policies` で追加する。この Codespace のトークンには権限がなく、読み取りも 403 になる（2026-12-24 に確認）。`~ALL` が CodeQL の default setup、Dependabot、Copilot のレビューも止めるかはドキュメントに書かれていないので、agent-plugins だけで先に試す。BlueBlaze は `build-failure-analysis.lock.yml` を `exclude` に入れる。入れずに有効にしたので、「ビルド失敗診断」ワークフローが 2026-12-24 から起動に失敗していた。2026-12-28 にユーザーがポリシーを更新して、起動するようになった。残っている問題は、上の「準備で済ませたこと」に書いてある。
       - csharp-polyfills、roslyn-skills、Logora にもロックファイルを足した（2026-12-24）。これで、このワークスペースのどのリポジトリにもポリシーを追加できる。
    3. BlueBlaze で action を更新する Renovate のプル リクエストが出たら、`build-failure-analysis.lock.yml` まで書き換えていないかを確かめる。`gh actions-lock` を引数なしで実行すると、`gh aw` が生成したこのファイルの `uses` もタグに書き換わるためである。
 
@@ -65,7 +65,7 @@ SDK は、2 と 3 を待たずに、大文字のリポジトリに導入する�
 
 - Logora にパッケージにするライブラリを最初に足すときは、global.json の `rollForward` を `disable` にする。ロックファイルに `Microsoft.NET.ILLink.Tasks` が入るためである。
 
-リリース ノートは、GitHub の自動生成の機能で作る（2026-12-28 に決定。決まりは dotfiles の `CLAUDE.common.md` の「リリース ノート」にある）。ResxSourceGenerator のワークフローは aetos382/ResxSourceGenerator#5 で直した。
+リリース ノートは、GitHub の自動生成の機能で作る（2026-12-28 に決定。決まりは dotfiles の `CLAUDE.common.md` の「リリース ノート」にある）。ResxSourceGenerator のワークフローは aetos382/ResxSourceGenerator#5 で直した。PSAsync2 の `release.yml` は、`PackageReleaseNotes` にリリースの URL を渡していて、`<PackageReleaseNotes>` を書かないという決まりと食い違うので、まだ直す必要がある。
 
 リポジトリのテキスト ファイルの改行を LF に統一することを、ツールで支援する（2026-12-28 に決定）。どういう形で実装するかは決めていない。今は、多くのリポジトリが `.gitattributes` の `* text=auto eol=lf` と `.editorconfig` の `end_of_line = lf` で揃えている。csharp-polyfills、MetaAnalyzers、ResxSourceGenerator には `.gitattributes` が無く、csharp-polyfills には CRLF で登録されたファイルが 2 つある（2026-12-28 に確認）。
 
@@ -87,6 +87,8 @@ csharp-polyfills の `publish.yml` は、environment を使わず、nuget.org �
 agent-plugins で残っていることは、次のとおりである。
 
 - agent-plugins の dev container をリビルドしたら、書き換わった `devcontainer-lock.json` をコミットする。.NET SDK の feature を足したためである（aetos382/agent-plugins#96、2026-12-28 にマージ）。
+- `dev/roslyn-analyzer/evals/fixtures/` の 3 つの `global.json` は、`Aetos.Build.Sdk` が 0.1.3 のままである（2026-12-30 に確認）。上げるかどうかは決めていない。
+- `dotnet-repo` の `setup` スキルは、`Aetos.Build.Sdk` 0.3.0 に対応させた後（aetos382/agent-plugins#101）、スキルを通しで実行する確認をしていない。
 
 次は、アナライザーをチェックするアナライザー（MetaAnalyzer。`Microsoft.CodeAnalysis.Analyzers` を補うもの）を作る。検査の候補は agent-plugins の `dev/roslyn-analyzer/TODO.md` にある。診断を足すのに `add-diagnostic` スキルを使い、スキルの確認も兼ねる。人間が手で書いた ID の間違いなど、アナライザーで見つけられるものは MetaAnalyzer に任せ、補助ツールの検査には足さない（2026-12-25 に決定）。
 
