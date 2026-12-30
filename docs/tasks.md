@@ -94,10 +94,10 @@ agent-plugins で残っていることは、次のとおりである。
 
 MetaAnalyzers は、新規の .NET リポジトリの立ち上げの試験も兼ねる。土台は 2026-12-30 に作った。ハーネスで足りなかったことは [new-repository-trial.md](new-repository-trial.md) にある。次の順に直す。
 
-1. `dotnet-repo` の `setup` で、dev container、`.claude/settings.json`、フックを配る（aetos382/agent-plugins#105）。`Aetos.Build.Sdk` 0.4.0 にも対応させる。
-2. dotfiles のユーザー スコープで、`dotnet-repo` を有効にする。パッチは artifact `dc7ea37f-2fcb-4b28-bdc7-4359554fa99f` にあり、別の Codespace で適用する。
-3. `setup` を MetaAnalyzers で通しで実行し、`Aetos.Build.Sdk` を 0.4.0 に上げて、手書きの `None`、`PrivateAssets`、`ExcludeAssets` を消す。ResxSourceGenerator でも SDK を上げ、手書きの `None` を消す。
-4. `dotnet-repo` に、雛形をコピーしてプロジェクトを作るスキルを足す。
+1. dotfiles のユーザー スコープで、`dotnet-repo` を有効にする。パッチは artifact `dc7ea37f-2fcb-4b28-bdc7-4359554fa99f` にあり、別の Codespace で適用する。
+2. MetaAnalyzers の土台（aetos382/MetaAnalyzers#2）をマージし、MetaAnalyzers だけの Codespace を作って、作業できることを確かめる。
+3. `dotnet-repo` に、雛形をコピーしてプロジェクトを作るスキルを足す。
+4. ResxSourceGenerator の `Aetos.Build.Sdk` を 0.4.0 に上げ、手書きの `None` を消す。
 
 検査の候補を agent-plugins の `dev/roslyn-analyzer/TODO.md` から消すプル リクエスト（aetos382/agent-plugins#103）は、まだマージしない。MetaAnalyzers の検査を実装し、`add-diagnostic` スキルの `references/` から不要になった記述を消す変更も同じプル リクエストに入れてから、マージする（2026-12-30 に決定）。
 
