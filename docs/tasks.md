@@ -94,15 +94,3 @@ agent-plugins で残っていることは、次のとおりである。
 次は、アナライザーをチェックするアナライザー（MetaAnalyzer。`Microsoft.CodeAnalysis.Analyzers` を補うもの）を作る。検査の候補は agent-plugins の `dev/roslyn-analyzer/TODO.md` にある。診断を足すのに `add-diagnostic` スキルを使い、スキルの確認も兼ねる。人間が手で書いた ID の間違いなど、アナライザーで見つけられるものは MetaAnalyzer に任せ、補助ツールの検査には足さない（2026-12-25 に決定）。
 
 名前、スクリプトの決まりの例外、履歴の扱いは決まった（decisions.md の同じ節）。
-
-## 4. 自前の ResxSourceGenerator
-
-`Aetos.ResxSourceGenerator` 0.1.0 を公開し、大文字のリポジトリへの導入も終えた（2026-12-28）。方針は [decisions.md](decisions.md) の「自前の ResxSourceGenerator は、Microsoft 版の仕様に合わせて新しく書く」にある。
-
-生成するフィールドの名前の修正（aetos382/ResxSourceGenerator#4）を入れた 0.1.1 も公開した（2026-12-30 に確認）。残りは、0.1.1 に上げる次のプル リクエストのマージである。
-
-- aetos382/EventSourceToolkit#16
-- aetos382/PSAsync2#15
-- aetos382/RoslynTesting#17
-- aetos382/Logora#29
-- aetos382/BlueBlaze#583
