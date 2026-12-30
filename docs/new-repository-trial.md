@@ -54,7 +54,19 @@ MetaAnalyzers の作業では、次のものをこの集約リポジトリの設
 
 ### 1 リポジトリだけを開く試験（2026-12-30）
 
-MetaAnalyzers だけの clone から、`setup` の雛形で作った dev container を手元の Docker で起動した。フックの登録、プラグインの導入、ビルド、テストが、手作業なしで成功した。`setup` の手順は、スキルとして起動せず、手順書を読んで適用した。Codespaces では、まだ確かめていない。
+MetaAnalyzers だけの clone から、`setup` の雛形で作った dev container を手元の Docker で起動した。フックの登録、プラグインの導入、ビルド、テストが、手作業なしで成功した。`setup` の手順は、スキルとして起動せず、手順書を読んで適用した。
+
+2026-12-31 に、MetaAnalyzers だけの Codespace でも確かめた。確かめたのは、その Codespace の Claude である。
+
+- フックの登録、プラグインの導入、ビルド、テストは、手作業なしで成功した。
+- `setup` はスキルとして起動でき、変更は無かった。
+- 同じ Codespace の中の空のリポジトリで、`setup` と `add-project` をスキルとして起動し、パッケージの作成まで成功した。`setup` が配った環境の中で試したので、何も無い環境から始められることの確認にはならない。
+- `add-diagnostic` で最初の診断を足せた。`Aetos.ResxSourceGenerator` のままで `Resources` クラスが生成された。
+
+見つかった問題は、次のとおりである。
+
+- `.devcontainer/devcontainer-lock.json` が、Codespace の作成でもリビルドでも作られなかった。`setup` スキルの説明と違う。
+- テスト プロジェクトでも CA2007 が有効なので、非同期のテストの `await` すべてに `ConfigureAwait(false)` が要った。`Aetos.Build.Sdk` で、`MSTest.Sdk` のときに無効にするかを検討する。
 
 ### まだ作っていないもの
 
