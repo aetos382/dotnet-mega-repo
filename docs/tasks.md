@@ -73,10 +73,7 @@ SDK は、2 と 3 を待たずに、大文字のリポジトリに導入する�
 
 WPF、Windows Forms、WinUI 3、MAUI のアプリで SDK を使えるかの検証は、aetos382/msbuild-sdks#9 で扱う。着手の時期は決めていない。
 
-csharp-polyfills の trusted publishing を、msbuild-sdks と同じ形に直す（2026-12-28 にユーザーが希望）。着手の時期は決めていない。
-
-- environment を使わない。`publish.yml` の `environment: publish` を消し、nuget.org のポリシーの environment も空欄にする（ポリシーはユーザーが直す）。`NUGET_USER` が environment の secret なら読めなくなるので、msbuild-sdks と同じくユーザー名を直接書く。
-- `dotnet nuget push` で直接公開するのをやめ、`dotnet package stage push` でステージする。公開は、nuget.org で Promote して行う。
+csharp-polyfills の `publish.yml` は、environment を使わず、nuget.org にステージする形に直した（aetos382/csharp-polyfills#2、2026-12-30 にマージ）。残りは、nuget.org の trusted publishing のポリシーの environment を空欄にすることだけである。次のリリースを公開する前に、ユーザーが直す。
 
 気をつけること。
 
