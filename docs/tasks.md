@@ -92,7 +92,12 @@ agent-plugins で残っていることは、次のとおりである。
 
 検査の対象は決まった（[decisions.md](decisions.md) の「MetaAnalyzers は、add-diagnostic の決まりと、標準で検査されない一般的なルールを検査する」）。
 
-MetaAnalyzers は、新規の .NET リポジトリの立ち上げの試験も兼ねる。土台は 2026-12-30 に作った。ハーネスで足りなかったことは [new-repository-trial.md](new-repository-trial.md) にあり、どれをどのハーネスで直すかは決めていない。
+MetaAnalyzers は、新規の .NET リポジトリの立ち上げの試験も兼ねる。土台は 2026-12-30 に作った。ハーネスで足りなかったことは [new-repository-trial.md](new-repository-trial.md) にある。次の順に直す。
+
+1. `Aetos.Build.Sdk` で、アナライザーの DLL をパッケージに自動で入れる（aetos382/msbuild-sdks#20）。マージしたら 0.4.0 として公開し、`setup` の対応範囲を広げる。
+2. `dotnet-repo` の `setup` で、`ci.yml` を配り、`global.json` に `MSTest.Sdk` を入れる。
+3. `dotnet-repo` に、雛形をコピーしてプロジェクトを作るスキルを足す。雛形は 1 の公開後の SDK を前提にする。
+4. 1 リポジトリだけを開いたときに足りないもの（dev container、`.claude/settings.json`、フックの登録）を、どのハーネスで配るかを決める。
 
 検査の候補を agent-plugins の `dev/roslyn-analyzer/TODO.md` から消すプル リクエスト（aetos382/agent-plugins#103）は、まだマージしない。MetaAnalyzers の検査を実装し、`add-diagnostic` スキルの `references/` から不要になった記述を消す変更も同じプル リクエストに入れてから、マージする（2026-12-30 に決定）。
 

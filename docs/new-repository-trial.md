@@ -2,6 +2,8 @@
 
 MetaAnalyzers を、ハーネスだけで新規の .NET リポジトリを立ち上げられるかを測る試験として使う。ハーネスで足りずに手作業になったことを、ここに記録する。直すのは MetaAnalyzers ではなく、ハーネスの側である。
 
+評価の前提は、新規のリポジトリ 1 つだけをワークスペースとして開くことである（2026-12-30 に決定）。この集約リポジトリの設定や、別のリポジトリの clone に頼ってできたことは、できたことに数えない。
+
 ## 立ち上げ（2026-12-30）
 
 ### ハーネスだけでできたこと
@@ -15,7 +17,7 @@ MetaAnalyzers を、ハーネスだけで新規の .NET リポジトリを立ち
 
 | # | 手作業 | 関係するハーネス |
 | --- | --- | --- |
-| 1 | この Codespace には `dotnet-repo` プラグインが入っていないので、スキルを起動できず、手順書を読んで手で実行した | このリポジトリの `.claude/settings.json` |
+| 1 | この集約リポジトリの Codespace には `dotnet-repo` プラグインが入っていないので、スキルを起動できず、手順書を読んで手で実行した | 下の「1 リポジトリだけを開くと足りないもの」 |
 | 2 | `global.json` の `msbuild-sdks` に `MSTest.Sdk` を足し、バージョンを調べて書いた | `setup` のテンプレート |
 | 3 | `dotnet new` で作った csproj とテストのひな形を、ほぼすべて書き直した。`ImplicitUsings` が有効、`Version` が CPM と食い違う、MSTest が `MSTest.Sdk` でない、BOM が付く、不要なサンプルのファイルができる、という違いがある | 担当するものが無い |
 | 4 | アナライザーの DLL を `analyzers/dotnet/cs/` に入れる `None` の項目を、csproj に手で書いた | `Aetos.Build.Sdk`（`IsRoslynComponent` の設定） |
@@ -26,6 +28,27 @@ MetaAnalyzers を、ハーネスだけで新規の .NET リポジトリを立ち
 | 9 | 必ず成功するダミーのテストを手で書いた | 担当するものが無い |
 | 10 | `renovate.json` の `ghActionsLock` は `actions.lock` があるときだけ書く決まりだが、新規のリポジトリでは CI より先に `setup` を実行するので、まだ無い。後で要ると分かっていたので、先に書いた | `setup` の手順 |
 | 11 | `dotnet package add` が、`Directory.Packages.props` の末尾の改行を消した | .NET SDK |
+
+### 直している途中のもの（2026-12-30）
+
+- 2、7、10：`dotnet-repo` の `setup` で、`global.json` に `MSTest.Sdk` を入れ、`ci.yml` を配り、`gh actions-lock` を実行するようにする。雛形から作った `ci.yml` は、コメントの言語を除いて MetaAnalyzers のものと一致し、ロックファイルも一致した。
+- 4：`Aetos.Build.Sdk` で自動にする（aetos382/msbuild-sdks#20）。サテライト アセンブリも入る。手書きの `None` が残っていると NU5118 の警告が出るので、SDK を上げるときに消す。
+- 5：`PrivateAssets` と `ExcludeAssets` は、書かなくてもよいと分かった。消しても、パッケージに依存関係は出ず、警告も出ない。ハーネスで直すことは無い。
+
+### 1 リポジトリだけを開くと足りないもの
+
+MetaAnalyzers の作業では、次のものをこの集約リポジトリの設定に頼っていた。MetaAnalyzers だけを開くと、どれも無い。担当するハーネスは決まっていない。
+
+- dev container の定義。.NET SDK、`gh`、Claude Code などの導入と、Codespaces のトークンの権限が書いてある。
+- `.claude/settings.json`。使うプラグインの有効化と、ロックファイルの手編集の禁止が書いてある。`dotnet-repo` と `roslyn-analyzer` は、この集約リポジトリでも有効にしていない。
+- フックの登録（`include.path` の設定）。この集約リポジトリの `post-create.sh` が、`repos/` の下のリポジトリに対して行っている。
+- 雛形の代わりにした ResxSourceGenerator の clone（7、8 番と、リリース用のワークフロー）。
+
+最初の 1 回は、リポジトリに何も無い状態から `dotnet-repo` を起動する必要がある。プラグインをどこで有効にするかも決める必要がある。
+
+この集約リポジトリの `docs/` にある決定のうち、解体した後も要るものは、担当するハーネスのリポジトリに移す必要がある。
+
+### まだ作っていないもの
 
 リリース用のワークフロー（`release.yml`、`publish.yml`）は、まだ作っていない。これも、今は ResxSourceGenerator から写すしかない。
 

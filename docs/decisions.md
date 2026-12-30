@@ -199,6 +199,12 @@ msbuild-sdks の SDK と、.NET 固有のプラグインの skill は、別々�
 - `--report-gh` は拡張のパッケージを参照しないと使えない。MSTest.Sdk 4.5.3 の `Default` プロファイルは、Microsoft Learn の記述と違って参照しない。そのため、Aetos.Build.Sdk で `EnableMicrosoftTestingExtensionsGitHubActionsReport` を `true` にする。
 - binlog は、ビルドやテストの成否に関わらず、常に保存する。
 
+ワークフローのファイルそのものは、`dotnet-repo` の `setup` スキルで配る（2026-12-30 に決定）。以前は配らないと決めていたが、MetaAnalyzers の立ち上げで、ResxSourceGenerator から 1 文字も変えずに写すことになったためである（[new-repository-trial.md](new-repository-trial.md)）。中身は composite action を呼ぶだけにし、別のやり方でビルドやテストをするワークフローがあるリポジトリには書かない。
+
+### プロジェクトは、同梱の雛形をコピーするスキルで作る
+
+2026-12-30 に決定した。`dotnet-repo` に、プラグインに同梱した雛形をコピーしてプロジェクトを作るスキルを足す。最初は、アナライザーとそのテストの 2 種類にする。`dotnet new` は使わず、`dotnet new` のテンプレートにもしない。`dotnet new` の標準のひな形は、この決まりに合わせるためにほぼすべて書き直すことになったためである。
+
 ### テストがまだ無いテスト プロジェクトには、ダミーのテストを置く
 
 本来テストを書くべきプロジェクトに、たまたまテストがまだ無いために CI が失敗するときや、エラーの注釈が出るときは、必ず成功するダミーのテストを 1 件置く（2026-12-24 に決定）。
