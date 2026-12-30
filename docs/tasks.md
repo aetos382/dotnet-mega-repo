@@ -94,9 +94,9 @@ agent-plugins で残っていることは、次のとおりである。
 
 MetaAnalyzers は、新規の .NET リポジトリの立ち上げの試験も兼ねる。土台は 2026-12-30 に作った。ハーネスで足りなかったことは [new-repository-trial.md](new-repository-trial.md) にある。次の順に直す。
 
-1. dotfiles のユーザー スコープで、`dotnet-repo` を有効にする。パッチは artifact `dc7ea37f-2fcb-4b28-bdc7-4359554fa99f` にあり、別の Codespace で適用する。
-2. MetaAnalyzers だけの Codespace を作って、作業できることを確かめる。土台（aetos382/MetaAnalyzers#2）は 2026-12-30 にマージした。リビルドで作られる `.devcontainer/devcontainer-lock.json` をコミットする。
-3. `dotnet-repo` の `add-project` スキル（aetos382/agent-plugins#106 で足した）を、スキルとして起動して通しで確かめる。
+1. MetaAnalyzers だけの Codespace を作って、作業できることを確かめる。土台（aetos382/MetaAnalyzers#2）は 2026-12-30 にマージした。リビルドで作られる `.devcontainer/devcontainer-lock.json` をコミットする。
+2. `dotnet-repo` の `add-project` スキル（aetos382/agent-plugins#106 で足した）を、スキルとして起動して通しで確かめる。`dotnet-repo` は、dotfiles のユーザー スコープで有効にしてある（aetos382/dotfiles#134）。
+3. Roslyn を 5.12.0 に上げるプル リクエスト（MetaAnalyzers#3、PSAsync2#16、RoslynTesting#18、EventSourceToolkit#18、ResxSourceGenerator#9、agent-plugins#107、BlueBlaze#586）をマージする。
 
 検査の候補を agent-plugins の `dev/roslyn-analyzer/TODO.md` から消すプル リクエスト（aetos382/agent-plugins#103）は、まだマージしない。MetaAnalyzers の検査を実装し、`add-diagnostic` スキルの `references/` から不要になった記述を消す変更も同じプル リクエストに入れてから、マージする（2026-12-30 に決定）。
 
