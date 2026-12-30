@@ -36,7 +36,7 @@ MetaAnalyzers を、ハーネスだけで新規の .NET リポジトリを立ち
 - 8：`setup` で、フックの定義と、dev container の作成時の登録を配る（aetos382/agent-plugins#105）。
 - 5：`PrivateAssets` と `ExcludeAssets` は、書かなくてもよいと分かった。消しても、パッケージに依存関係は出ず、警告も出ない。ハーネスで直すことは無い。
 
-- 3、6、9：`dotnet-repo` に、雛形をコピーしてプロジェクトを作る `add-project` スキルを足している。csproj とダミーのテストは雛形にあり、`Microsoft.CodeAnalysis.CSharp` のバージョンは、使う .NET SDK のコンパイラー以下で最も新しいものを選ぶ。空のリポジトリに手順どおり適用し、警告 0 でのビルド、テスト、パッケージの作成が成功した。
+- 3、6、9：`dotnet-repo` に、雛形をコピーしてプロジェクトを作る `add-project` スキルを足した（aetos382/agent-plugins#106）。csproj とダミーのテストは雛形にあり、`Microsoft.CodeAnalysis.CSharp` のバージョンは、使う .NET SDK のコンパイラー以下で最も新しいものを選ぶ。空のリポジトリに手順どおり適用し、警告 0 でのビルド、テスト、パッケージの作成が成功した。
 - 11：`add-project` は `dotnet package add` を使わず、`Directory.Packages.props` に直接書く。
 
 ### 1 リポジトリだけを開くと足りないもの
