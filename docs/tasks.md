@@ -73,8 +73,6 @@ SDK は、2 と 3 を待たずに、大文字のリポジトリに導入する�
 
 WPF、Windows Forms、WinUI 3、MAUI のアプリで SDK を使えるかの検証は、aetos382/msbuild-sdks#9 で扱う。着手の時期は決めていない。
 
-csharp-polyfills の `publish.yml` は、environment を使わず、nuget.org にステージする形に直した（aetos382/csharp-polyfills#2、2026-12-30 にマージ）。残りは、nuget.org の trusted publishing のポリシーの environment を空欄にすることだけである。次のリリースを公開する前に、ユーザーが直す。
-
 気をつけること。
 
 - SDK は .NET SDK 10 でも動くようにする。devcontainer には .NET SDK 11 しか入っていないので、10 で確かめるときは、作業用ディレクトリに入れる。`curl -fsSL https://dot.net/v1/dotnet-install.sh -o <取得用のディレクトリ>/dotnet-install.sh` で取得し、`bash <取得用のディレクトリ>/dotnet-install.sh --channel 10.0 --install-dir <入れ先> --no-path` で入れる。使うときは、`DOTNET_ROOT` を入れ先にし、`PATH` の先頭に入れ先を足す。2026-12-22 には 10.0.405 が入った。
