@@ -90,4 +90,13 @@ agent-plugins で残っていることは、次のとおりである。
 
 次は、アナライザーをチェックするアナライザー（MetaAnalyzer。`Microsoft.CodeAnalysis.Analyzers` を補うもの）を作る。検査の候補は agent-plugins の `dev/roslyn-analyzer/TODO.md` にある。診断を足すのに `add-diagnostic` スキルを使い、スキルの確認も兼ねる。人間が手で書いた ID の間違いなど、アナライザーで見つけられるものは MetaAnalyzer に任せ、補助ツールの検査には足さない（2026-12-25 に決定）。
 
+検査の対象は決まった（[decisions.md](decisions.md) の「MetaAnalyzers は、add-diagnostic の決まりと、標準で検査されない一般的なルールを検査する」）。検査の項目の一覧は、まだ文書にしていない。
+
+ResxSourceGenerator を、`add-diagnostic` の決まりに合わせる。
+
+- 診断の ID を `ARSG1001`〜`ARSG1003` に変える。`AnalyzerReleases.Unshipped.md` では、古い ID を `### Removed Rules` に、新しい ID を `### New Rules` に書く。
+- ID とカテゴリを、`DiagnosticIds.cs` と `DiagnosticCategories.cs` の定数にする。
+- 診断の説明（`description`）をリソースに足す。
+- 規則のページを `docs/rules/` に作り、ヘルプ リンクをそこに向ける。
+
 名前、スクリプトの決まりの例外、履歴の扱いは決まった（decisions.md の同じ節）。

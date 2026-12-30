@@ -148,6 +148,15 @@ MetaAnalyzers とは互いに参照するが、どちらもビルド時にだけ
 
 ResxSourceGenerator 自身のリソースのクラスは手で書く。プロジェクトと同じ ID のパッケージを参照すると、restore が NU1108（循環の検出）で失敗するためである（.NET SDK 11.0.101 で確認）。
 
+### MetaAnalyzers は、add-diagnostic の決まりと、標準で検査されない一般的なルールを検査する
+
+2026-12-30 に決定。検査の対象は、次の 2 つである。
+
+- `add-diagnostic` スキルが前提とする固定のレイアウトの決まり（agent-plugins の `plugins/roslyn-analyzer/skills/add-diagnostic/references/`）が守られているか。こちらが主な目的である。
+- Roslyn アナライザーが一般に守るべきルールのうち、`Microsoft.CodeAnalysis.Analyzers` が検査しないもの。
+
+ResxSourceGenerator にも MetaAnalyzers を入れるので、決まりに合わせる。公開済みの診断の ID も、`ARSG0001`〜`ARSG0003` から `ARSG1001`〜`ARSG1003` に変える。今の ID には、カテゴリの番号（1〜99）が無いためである。出荷した ID の番号を振り直さないという決まりの、一度だけの例外とする。
+
 ### MSBuild の設定は、msbuild-sdks の MSBuild SDK で配る
 
 大文字のリポジトリで共通の MSBuild の設定（Directory.Build.props と Directory.Build.targets の共通部分、テスト用の props と targets、.globalconfig、CodeStyle などの `GlobalPackageReference`）を、msbuild-sdks の MSBuild SDK（NuGet パッケージ）にまとめて配る（2026-12-22 に決定）。各リポジトリは global.json の `msbuild-sdks` で SDK のバージョンを指定し、Renovate がそれを更新する。
