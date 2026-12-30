@@ -92,6 +92,8 @@ agent-plugins で残っていることは、次のとおりである。
 
 検査の対象は決まった（[decisions.md](decisions.md) の「MetaAnalyzers は、add-diagnostic の決まりと、標準で検査されない一般的なルールを検査する」）。
 
+検査の候補を agent-plugins の `dev/roslyn-analyzer/TODO.md` から消すプル リクエスト（aetos382/agent-plugins#103）は、まだマージしない。MetaAnalyzers の検査を実装し、`add-diagnostic` スキルの `references/` から不要になった記述を消す変更も同じプル リクエストに入れてから、マージする（2026-12-30 に決定）。
+
 ResxSourceGenerator を `add-diagnostic` の決まりに合わせる作業は、aetos382/ResxSourceGenerator#7 で扱う。MetaAnalyzers を ResxSourceGenerator に入れる前に済ませる。
 
 名前、スクリプトの決まりの例外、履歴の扱いは決まった（decisions.md の同じ節）。
