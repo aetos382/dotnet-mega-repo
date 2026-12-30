@@ -155,6 +155,10 @@ ResxSourceGenerator 自身のリソースのクラスは手で書く。プロジ
 - `add-diagnostic` スキルが前提とする固定のレイアウトの決まり（agent-plugins の `plugins/roslyn-analyzer/skills/add-diagnostic/references/`）が守られているか。こちらが主な目的である。
 - Roslyn アナライザーが一般に守るべきルールのうち、`Microsoft.CodeAnalysis.Analyzers` が検査しないもの。
 
+決まりの検査と一般的な検査は、診断のカテゴリを分け、どちらも既定で有効にする。決まりに従わないリポジトリでは、`.globalconfig` の `dotnet_analyzer_diagnostic.category-<カテゴリ>.severity = none` で、決まりの検査をまとめて無効にする。独自の設定は設けない。
+
+診断の ID の接頭辞は `AMA` とする。
+
 ResxSourceGenerator にも MetaAnalyzers を入れるので、決まりに合わせる。公開済みの診断の ID も、`ARSG0001`〜`ARSG0003` から `ARSG1001`〜`ARSG1003` に変える。今の ID には、カテゴリの番号（1〜99）が無いためである。出荷した ID の番号を振り直さないという決まりの、一度だけの例外とする。
 
 ### MSBuild の設定は、msbuild-sdks の MSBuild SDK で配る
