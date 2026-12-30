@@ -95,7 +95,7 @@ agent-plugins で残っていることは、次のとおりである。
 MetaAnalyzers は、新規の .NET リポジトリの立ち上げの試験も兼ねる。土台は 2026-12-30 に作った。ハーネスで足りなかったことは [new-repository-trial.md](new-repository-trial.md) にある。次の順に直す。
 
 1. ほぼ空の GitHub リポジトリの Codespace で、`setup` と `add-project` による立ち上げを最初から試す。手順と結果は、artifact `72858bf9-aaf3-416f-9912-02762f5f147e` にある。`dotnet-repo` は、dotfiles のユーザー スコープで有効にしてある（aetos382/dotfiles#134）。
-2. Codespaces で `.devcontainer/devcontainer-lock.json` が作られない理由を調べ、`setup` スキルの説明（リビルドすると作られると書いてある）を直す。
+2. `setup` で `.devcontainer/devcontainer-lock.json` ができるようにする。Codespaces の dev container の CLI（0.83.3）は、このファイルが無いと作らず、空のファイルがあれば中身を書き込む。0.87.0 以降の CLI は、無くても作る（2026-12-31 に、手元の `devcontainer build` で確認）。
 3. MetaAnalyzers に、`TODO.md` の順番の案に沿って次の診断を足す。最初の診断 `AMA1001` は 2026-12-31 に足した（aetos382/MetaAnalyzers#4）。
 
 検査の候補を agent-plugins の `dev/roslyn-analyzer/TODO.md` から消すプル リクエスト（aetos382/agent-plugins#103）は、まだマージしない。MetaAnalyzers の検査を実装し、`add-diagnostic` スキルの `references/` から不要になった記述を消す変更も同じプル リクエストに入れてから、マージする（2026-12-30 に決定）。
