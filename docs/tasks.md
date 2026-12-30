@@ -40,7 +40,7 @@ BlueBlaze の開いているプル リクエストの扱いは、次のとおり
 
 1 で決めたものを、依存される側から順に実装する。
 
-1. msbuild-sdks の MSBuild SDK。`Aetos.Build.Sdk` を nuget.org で公開している（最新は、2026-12-28 に公開した 0.3.0）。直すところが見つかったら、新しいバージョンを出す。
+1. msbuild-sdks の MSBuild SDK。`Aetos.Build.Sdk` を nuget.org で公開している（最新は、2026-12-30 に公開した 0.4.0）。直すところが見つかったら、新しいバージョンを出す。
 2. agent-plugins の .NET 固有のプラグイン。パッケージで配れないファイルを配る skill を持つ。`dotnet-repo` として、agent-plugins の `plugins/dotnet-repo/` に実装した（2026-12-23、aetos382/agent-plugins#87）。2026-12-24 までに、RoslynTesting、BlueBlaze、EventSourceToolkit、LearnAsync、PSAsync2、Logora への適用が済んだ。Renovate の GitHub App は、CI の無いリポジトリでは、CI ができてから入れる。
 3. aetos382/actions の .NET の CI の composite action。`dotnet-test` として、v1.3.0 で公開した（2026-12-24）。PSAsync2 と BlueBlaze の CI を置き換え、CI の無かった EventSourceToolkit、LearnAsync、RoslynTesting に CI を足した。どれも SDK は 0.1.3 に上げた。残りは、次のとおりである。
    1. EventSourceToolkit、LearnAsync、RoslynTesting で、Renovate が動き始めた（2026-12-24 に確認）。Roslyn を 5.13.0 に上げるプル リクエスト（aetos382/EventSourceToolkit#8、aetos382/RoslynTesting#9）は、Roslyn 5.13 以上を含む .NET SDK に上げるまでマージしない（[decisions.md](decisions.md) の「Roslyn の更新は automerge せず、Renovate の設定は共有 preset に揃える」）。
@@ -94,10 +94,10 @@ agent-plugins で残っていることは、次のとおりである。
 
 MetaAnalyzers は、新規の .NET リポジトリの立ち上げの試験も兼ねる。土台は 2026-12-30 に作った。ハーネスで足りなかったことは [new-repository-trial.md](new-repository-trial.md) にある。次の順に直す。
 
-1. `Aetos.Build.Sdk` で、アナライザーの DLL をパッケージに自動で入れる（aetos382/msbuild-sdks#20）。マージしたら 0.4.0 として公開し、`setup` の対応範囲を広げる。
-2. `dotnet-repo` の `setup` で、`ci.yml` を配り、`global.json` に `MSTest.Sdk` を入れる。
-3. `dotnet-repo` に、雛形をコピーしてプロジェクトを作るスキルを足す。雛形は 1 の公開後の SDK を前提にする。
-4. 1 リポジトリだけを開いたときに足りないもの（dev container、`.claude/settings.json`、フックの登録）を、どのハーネスで配るかを決める。
+1. `dotnet-repo` の `setup` で、dev container、`.claude/settings.json`、フックを配る（aetos382/agent-plugins#105）。`Aetos.Build.Sdk` 0.4.0 にも対応させる。
+2. dotfiles のユーザー スコープで、`dotnet-repo` を有効にする。パッチは artifact `dc7ea37f-2fcb-4b28-bdc7-4359554fa99f` にあり、別の Codespace で適用する。
+3. `setup` を MetaAnalyzers で通しで実行し、`Aetos.Build.Sdk` を 0.4.0 に上げて、手書きの `None`、`PrivateAssets`、`ExcludeAssets` を消す。ResxSourceGenerator でも SDK を上げ、手書きの `None` を消す。
+4. `dotnet-repo` に、雛形をコピーしてプロジェクトを作るスキルを足す。
 
 検査の候補を agent-plugins の `dev/roslyn-analyzer/TODO.md` から消すプル リクエスト（aetos382/agent-plugins#103）は、まだマージしない。MetaAnalyzers の検査を実装し、`add-diagnostic` スキルの `references/` から不要になった記述を消す変更も同じプル リクエストに入れてから、マージする（2026-12-30 に決定）。
 
