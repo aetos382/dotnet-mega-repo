@@ -8,6 +8,14 @@ aetos382 の C# 関係のリポジトリを、1 つの Codespace でまとめて
 
 ## 目的
 
+大きな目標は、次の 3 つである。
+
+1. 新規の .NET リポジトリの標準的な雛形を確立する。
+2. それを簡単に導入できるようにする。
+3. 導入した後の維持と更新をできるようにする。
+
+MetaAnalyzers は新規の .NET のリポジトリなので、この目標がうまくいっているかを測る指標にする。ハーネスだけで足りずに手作業になったことは、[docs/new-repository-trial.md](docs/new-repository-trial.md) に記録し、ハーネスの側で直す。
+
 複数の C# リポジトリで共有できるベスト プラクティス（csproj の共通設定、アナライザー設定など）を、ハーネス系のリポジトリで一元管理する。
 
 - 命名規則: kebab-case（小文字始まり）はハーネス系、PascalCase（大文字始まり）はハーネスを使う側のプロダクション コード。例外は `ResxSourceGenerator` と `MetaAnalyzers` で、大文字始まりだがハーネスである。
@@ -57,7 +65,7 @@ aetos382 の C# 関係のリポジトリを、1 つの Codespace でまとめて
 | `repos/msbuild-sdks` | 共有する MSBuild SDK の置き場。中身はまだない。 | ハーネス |
 | `repos/csharp-polyfills` | C# のポリフィルのソース パッケージ（`Aetos.CSharpPolyfills`）。 | ハーネス |
 | `repos/ResxSourceGenerator` | resx からリソースのクラスを生成するソース ジェネレーター。`Microsoft.CodeAnalysis.ResxSourceGenerator` の置き換えにする。 | ハーネス |
-| `repos/MetaAnalyzers` | Roslyn アナライザーの実装を検査するアナライザー。`Microsoft.CodeAnalysis.Analyzers` を補助する。中身はまだない。 | ハーネス |
+| `repos/MetaAnalyzers` | Roslyn アナライザーの実装を検査するアナライザー。`Microsoft.CodeAnalysis.Analyzers` を補助する。検査はまだない。 | ハーネス |
 | `repos/actions` | 共通の GitHub Actions の action。 | ハーネス |
 | `repos/agent-plugins` | Claude Code プラグインの marketplace（`aetos382`）。 | ハーネス |
 | `repos/devcontainer-features` | Dev Container Features。このリポジトリの `devcontainer.json` もここの feature を使う。 | ハーネス |
