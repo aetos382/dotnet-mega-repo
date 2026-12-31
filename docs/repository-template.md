@@ -12,7 +12,7 @@
 | --- | --- |
 | 新規のリポジトリを作る | template repository |
 | 既存のリポジトリに雛形の変更を取り込む | `setup` スキル |
-| プロジェクトを足す | `add-project` スキル。アナライザーを足すときに、`roslyn-analyzer` プラグインも有効にするように直す |
+| プロジェクトを足す | `add-project` スキル（変えない） |
 | 雛形の中のバージョンを上げる | template repository に入れた Renovate と Dependabot |
 
 ## 理由
@@ -32,7 +32,7 @@
 | 既定のブランチ名 | `main` に固定する |
 | .NET SDK、MSBuild SDK、action などのバージョン | template repository にある値をそのまま使う |
 | `LICENSE` の年 | 書かない。`Copyright (c) aetos` とする |
-| `roslyn-analyzer` プラグインの有効化 | `add-project` でアナライザーを足すときに、`.claude/settings.json` に書く |
+| `roslyn-analyzer` プラグインの有効化 | `add-project` が、アナライザーを足すときに `.claude/settings.json` に書く |
 
 ## template repository に入れるもの
 
@@ -43,7 +43,7 @@
 
 ソリューションとプロジェクトは入れない。リポジトリごとに名前が違い、`add-project` が作るためである。
 
-プロジェクトが無いと CI の `test` ジョブは失敗する。ソリューションが無ければビルドが、空のソリューションだけならテストが失敗する（どちらも手元で確認）。template repository でだけ `test` ジョブを飛ばす条件を、`ci.yml` に書く。`github.event.repository.is_template` で判別できる見込みである。新規のリポジトリの CI は、今と同じく、`add-project` を実行するまで失敗する。
+プロジェクトが無いと CI の `test` ジョブは失敗する。ソリューションが無ければビルドが、空のソリューションだけならテストが失敗する（どちらも手元で確認）。template repository でだけ `dotnet-test` のステップを飛ばす条件（`if: ${{ !github.event.repository.is_template }}`）を、`ci.yml` に書いた。新規のリポジトリの CI は、今と同じく、`add-project` を実行するまで失敗する。
 
 ## 人がすること
 
@@ -56,9 +56,9 @@ template repository を使っても、次のことは人が行う。
 ## 進める順番
 
 1. 人が、template repository を作る。aetos382/dotnet-repository-template として作った（2026-12-31、公開、sha256）。
-2. その Codespace で `setup` を実行して雛形のファイルを入れ、CI を通す。依頼文と結果は、artifact `72858bf9-aaf3-416f-9912-02762f5f147e` にある。Renovate と Dependabot を有効にする。
-3. 人が、template repository から試験用のリポジトリを作り、Codespace で開く。`add-project` でプロジェクトを足し、CI が通るまでを試す。
-4. `setup` を、template repository を読む形に作り直す。新規のリポジトリを作る手順は消す。`add-project` に、`roslyn-analyzer` プラグインの有効化を足す。
+2. その Codespace で `setup` を実行して雛形のファイルを入れ、CI を通す。Renovate と Dependabot を有効にする。2026-12-31 に終えた。結果は [new-repository-trial.md](new-repository-trial.md) の「template repository を作る試験」にある。
+3. 人が、template repository から試験用のリポジトリを作り、Codespace で開く。`add-project` でプロジェクトを足し、CI が通るまでを試す。依頼文と結果は、artifact `72858bf9-aaf3-416f-9912-02762f5f147e` にある。
+4. `setup` を、template repository を読む形に作り直す。新規のリポジトリを作る手順は消す。
 5. 既存のリポジトリで `setup` を実行し、雛形の変更を取り込めることを確かめる。
 
 3 がうまくいかなければ、4 に進まずに今の形に戻す。
@@ -69,5 +69,4 @@ template repository を使っても、次のことは人が行う。
 
 - template repository から作ったリポジトリに、GitHub の設定（Dependabot、ruleset など）がコピーされないこと。GitHub のドキュメントには、ディレクトリの構成、ブランチ、ファイルがコピーされるとだけ書かれている。
 - template repository が sha256 のとき、作ったリポジトリも sha256 になるか。
-- `is_template` で CI のジョブを飛ばせるか。
-- Dependabot と Renovate が、template repository でも普通のリポジトリと同じように動くか。
+- template repository から作ったリポジトリで、`dotnet-test` のステップが飛ばされずに実行されるか。

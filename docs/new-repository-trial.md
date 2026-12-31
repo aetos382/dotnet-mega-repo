@@ -68,8 +68,23 @@ MetaAnalyzers だけの clone から、`setup` の雛形で作った dev contain
 - `.devcontainer/devcontainer-lock.json` が、Codespace の作成でもリビルドでも作られなかった。`setup` スキルの説明と違う。
 - テスト プロジェクトでも CA2007 が有効なので、非同期のテストの `await` すべてに `ConfigureAwait(false)` が要った。`Aetos.Build.Sdk` で、`MSTest.Sdk` のときに無効にするかを検討する。
 
+### template repository を作る試験（2026-12-31）
+
+aetos382/dotnet-repository-template に雛形のファイルを入れ、その Codespace で開けることを確かめた。確かめたのは、ユーザーと、その Codespace の Claude である。方針は [repository-template.md](repository-template.md) にある。
+
+- 空の `devcontainer-lock.json` を入れておくと、Codespaces のビルドで中身が書き込まれた（CLI は 0.83.3）。7 個の feature がすべて入っている。
+- フックの登録、プラグインの導入、.NET SDK、`gh actions-lock` は、手作業なしで揃った。
+- CI は、`is_template` の条件で `dotnet-test` のステップだけが飛ばされ、成功した。
+- Renovate と Dependabot は、template repository でも動いた。
+
+見つかった問題は、次のとおりである。
+
+- `devcontainer-lock.json` に `{}` と書くと、CLI が失敗する（0.83.3 での feature の解決と、0.93.0 の `outdated` で確認）。Dependabot の最初の実行も失敗した。ファイルは 0 バイトにする必要がある。
+
+何も無い環境から `setup` を始められるかは、確かめられていない。最初に雛形を作ったときの記録が残っていないためである。今後は template repository から始めるので、改めて試すことはしない。
+
 ### まだ作っていないもの
 
 リリース用のワークフロー（`release.yml`、`publish.yml`）は、まだ作っていない。これも、今は ResxSourceGenerator から写すしかない。
 
-GitHub の設定（Renovate の App、Dependabot、ruleset、Actions のポリシー）は、ユーザーが手で行う。まだ確かめていない。
+GitHub の設定（Renovate の App、Dependabot、ruleset、Actions のポリシー）は、ユーザーが手で行う。
