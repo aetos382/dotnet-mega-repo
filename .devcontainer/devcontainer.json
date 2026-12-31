@@ -87,6 +87,17 @@
             "checks": "read"
           }
         },
+        "aetos382/dotnet-repository-template": {
+          "permissions": {
+            "contents": "write",
+            "workflows": "write",
+            "issues": "write",
+            "pull_requests": "write",
+            "actions": "write",
+            "statuses": "read",
+            "checks": "read"
+          }
+        },
         "aetos382/MetaAnalyzers": {
           "permissions": {
             "contents": "write",

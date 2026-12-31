@@ -70,6 +70,7 @@ MetaAnalyzers は新規の .NET のリポジトリなので、この目標がう
 | `repos/csharp-polyfills` | C# のポリフィルのソース パッケージ（`Aetos.CSharpPolyfills`）。 | ハーネス |
 | `repos/ResxSourceGenerator` | resx からリソースのクラスを生成するソース ジェネレーター。`Microsoft.CodeAnalysis.ResxSourceGenerator` の置き換えにする。 | ハーネス |
 | `repos/MetaAnalyzers` | Roslyn アナライザーの実装を検査するアナライザー。`Microsoft.CodeAnalysis.Analyzers` を補助する。検査はまだない。 | ハーネス |
+| `repos/dotnet-repository-template` | 新規の .NET リポジトリの元にする template repository。 | ハーネス |
 | `repos/actions` | 共通の GitHub Actions の action。 | ハーネス |
 | `repos/agent-plugins` | Claude Code プラグインの marketplace（`aetos382`）。 | ハーネス |
 | `repos/devcontainer-features` | Dev Container Features。このリポジトリの `devcontainer.json` もここの feature を使う。 | ハーネス |

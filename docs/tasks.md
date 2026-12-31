@@ -94,8 +94,8 @@ agent-plugins で残っていることは、次のとおりである。
 
 MetaAnalyzers は、新規の .NET リポジトリの立ち上げの試験も兼ねる。土台は 2026-12-30 に作った。ハーネスで足りなかったことは [new-repository-trial.md](new-repository-trial.md) にある。次の順に直す。
 
-1. ほぼ空の GitHub リポジトリの Codespace で、`setup` と `add-project` による立ち上げを最初から試す。手順と結果は、artifact `72858bf9-aaf3-416f-9912-02762f5f147e` にある。`dotnet-repo` は、dotfiles のユーザー スコープで有効にしてある（aetos382/dotfiles#134）。
-2. `setup` で `.devcontainer/devcontainer-lock.json` ができるようにする。Codespaces の dev container の CLI（0.83.3）は、このファイルが無いと作らず、空のファイルがあれば中身を書き込む。0.87.0 以降の CLI は、無くても作る（2026-12-31 に、手元の `devcontainer build` と CLI のソースで確認）。0.83.3 では、ロックファイルを新しく作る機能がまだ試験的なもので、`--experimental-lockfile` を渡さないと作らない。
+1. 新規のリポジトリの元にする template repository（aetos382/dotnet-repository-template）を作る。案と進める順番は [repository-template.md](repository-template.md) にある。最初のファイルは、空の `dotnet-repository-template` の Codespace で `setup` を実行して作り、何も無い環境から `setup` を始められるかの試験を兼ねる。手順と結果は、artifact `72858bf9-aaf3-416f-9912-02762f5f147e` にある。`dotnet-repo` は、dotfiles のユーザー スコープで有効にしてある（aetos382/dotfiles#134）。
+2. `setup` が作る空の `devcontainer-lock.json`（aetos382/agent-plugins#108、2026-12-31 にマージ）に、Codespaces のリビルドで中身が書き込まれるかを、1 の中で確かめる。Codespaces の dev container の CLI（0.83.3）は、このファイルが無いと作らず、空のファイルがあれば中身を書き込む。0.87.0 以降の CLI は、無くても作る（2026-12-31 に、手元の `devcontainer build` と CLI のソースで確認）。0.83.3 では、ロックファイルを新しく作る機能がまだ試験的なもので、`--experimental-lockfile` を渡さないと作らない。
 3. MetaAnalyzers に、`TODO.md` の順番の案に沿って次の診断を足す。最初の診断 `AMA1001` は 2026-12-31 に足した（aetos382/MetaAnalyzers#4）。
 
 検査の候補を agent-plugins の `dev/roslyn-analyzer/TODO.md` から消すプル リクエスト（aetos382/agent-plugins#103）は、まだマージしない。MetaAnalyzers の検査を実装し、`add-diagnostic` スキルの `references/` から不要になった記述を消す変更も同じプル リクエストに入れてから、マージする（2026-12-30 に決定）。
